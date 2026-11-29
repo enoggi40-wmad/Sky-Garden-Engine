@@ -483,22 +483,22 @@ bool TextClass::SetPerformanceInfo(
 
 	if (!UpdateSentence(
 		m_sentence1, line1, 20, 10,
-		0.0f, 0.0f, 0.0f, deviceContext))
+		1.0f, 1.0f, 1.0f, deviceContext))
 		return false;
 
 	if (!UpdateSentence(
 		m_sentence2, line2, 20, 30,
-		0.0f, 0.0f, 0.0f, deviceContext))
+		1.0f, 1.0f, 1.0f, deviceContext))
 		return false;
 
 	if (!UpdateSentence(
 		m_sentence3, line3, 20, 50,
-		0.0f, 0.0f, 0.0f, deviceContext))
+		1.0f, 1.0f, 1.0f, deviceContext))
 		return false;
 
 	if (!UpdateSentence(
 		m_sentence4, line4, 20, 70,
-		0.0f, 0.0f, 0.0f, deviceContext))
+		1.0f, 1.0f, 1.0f, deviceContext))
 		return false;
 
 	return true;

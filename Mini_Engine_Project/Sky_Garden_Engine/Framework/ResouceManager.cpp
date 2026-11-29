@@ -541,17 +541,87 @@ void ResourceManager::Initialize(ID3D11Device* device,
         L"./data/Magic_Orb.dds"
     };
 
+
+    // =====================================================
+    // Sakura Sanctuary Models
+    // =====================================================
+
+    // 다리
     m_ModelInfos["Sakura_Bridge"] =
     {
         L"./data/Sakura/Sakura_Bridge.fbx",
         L"./data/Sakura/Sakura_Bridge.dds"
-	};
+    };
 
+    // 부유섬
+    m_ModelInfos["Sakura_Island"] =
+    {
+        L"./data/Sakura/Sakura_Island.fbx",
+        L"./data/Sakura/Sakura_Island.dds"
+    };
+
+    // 등불
+    m_ModelInfos["Sakura_Lantern"] =
+    {
+        L"./data/Sakura/Sakura_Lantern.fbx",
+        L"./data/Sakura/Sakura_Lantern.dds"
+    };
+
+    // 정자
+    m_ModelInfos["Sakura_Pavilion"] =
+    {
+        L"./data/Sakura/Sakura_Pavilion.fbx",
+        L"./data/Sakura/Sakura_Pavilion.dds"
+    };
+
+    // 신사
+    m_ModelInfos["Sakura_Shrine"] =
+    {
+        L"./data/Sakura/Sakura_Shrine.fbx",
+        L"./data/Sakura/Sakura_Shrine.dds"
+    };
+
+    // 계단
+    m_ModelInfos["Sakura_Stairs"] =
+    {
+        L"./data/Sakura/Sakura_Stairs.fbx",
+        L"./data/Sakura/Sakura_Stairs.dds"
+    };
+
+    // 석등
+    m_ModelInfos["Sakura_StoneLantern"] =
+    {
+        L"./data/Sakura/Sakura_StoneLantern.fbx",
+        L"./data/Sakura/Sakura_StoneLantern.dds"
+    };
+
+    // 원형 광장
     m_ModelInfos["Sakura_Terrace"] =
     {
         L"./data/Sakura/Sakura_Terrace.fbx",
         L"./data/Sakura/Sakura_Terrace.dds"
     };
+
+    // 도리이
+    m_ModelInfos["Sakura_Torii"] =
+    {
+        L"./data/Sakura/Sakura_Torii.fbx",
+        L"./data/Sakura/Sakura_Torii.dds"
+    };
+
+    // 벚꽃나무
+    m_ModelInfos["Sakura_Tree"] =
+    {
+        L"./data/Sakura/Sakura_Tree.fbx",
+        L"./data/Sakura/Sakura_Tree.dds"
+    };
+
+    // 평평한 바위
+    m_ModelInfos["Sakura_FlatRock"] =
+    {
+        L"./data/Sakura/Sakura_FlatRock.fbx",
+        L"./data/Sakura/Sakura_FlatRock.dds"
+	};
 
     ID3D11ShaderResourceView* skyMap =
         LoadCubeMap(
@@ -584,6 +654,22 @@ void ResourceManager::Initialize(ID3D11Device* device,
             MB_OK
         );
     }
+
+    ID3D11ShaderResourceView* skyMap_Night =
+        LoadCubeMap(
+            "skymap_Night",
+            L"./data/skymap_Night.dds"
+		);
+
+    if (!skyMap_Night)
+    {
+        MessageBox(
+            NULL,
+            L"skymap_Night.dds Load Failed",
+            L"Resource Error",
+            MB_OK
+        );
+	}
         
 }
 

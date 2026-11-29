@@ -28,9 +28,27 @@ SakuraScene::~SakuraScene()
 {
 }
 
+void SakuraScene::Update(float deltaTime)
+{
+    // 기존 GameObject / Component들의 Update 실행
+    Scene::Update(deltaTime);
+
+    // 1번 키 : MainCamera
+    if (GetAsyncKeyState('1') & 0x8000)
+    {
+        SetActiveCamera(m_MainCamera);
+    }
+
+    // 2번 키 : CutsceneCamera
+    if (GetAsyncKeyState('2') & 0x8000)
+    {
+        SetActiveCamera(m_CutsceneCamera);
+    }
+}
+
 void SakuraScene::Initialize(ResourceManager* resourceManager)
 {
-	// =====================================================
+    // =====================================================
     // 기본 조명
     // =====================================================
     SetAmbientColor({
@@ -47,10 +65,10 @@ void SakuraScene::Initialize(ResourceManager* resourceManager)
         sunObject->AddComponent<DirectionalLight>();
 
     sun->SetDiffuseColor({
-        1.0f, 0.94f, 0.85f, 1.0f
+        0.5f, 0.5f, 0.5f, 1.0f
         });
 
-    sun->SetIntensity(0.8f);
+    sun->SetIntensity(1.2f);
 
     AddGameObject(sunObject);
 
@@ -61,8 +79,12 @@ void SakuraScene::Initialize(ResourceManager* resourceManager)
 
     mainCamera->transform.SetWorldPosition({
         0.0f,
-        0.0f,
-        -500.0f
+        -30.0f,
+        -180.0f
+        });
+
+    mainCamera->transform.SetLocalEulerAngles({
+        0.0f, 0.0f, 0.0f
         });
 
     m_MainCamera =
@@ -72,17 +94,38 @@ void SakuraScene::Initialize(ResourceManager* resourceManager)
     SetActiveCamera(m_MainCamera);
 
     AddGameObject(mainCamera);
-    
+
+    // =====================================================
+	// CutScene Camera
+    // =====================================================
+	GameObject* cutsceneCamera = new GameObject("CutsceneCamera");
+
+    cutsceneCamera->transform.SetWorldPosition({
+        -900.0f,
+        600.0f,
+        -400.0f
+		});
+
+    cutsceneCamera->transform.SetLocalEulerAngles({
+        30.0f, 47.0f, 0.0f
+		});
+
+    m_CutsceneCamera =
+		cutsceneCamera->AddComponent<CameraComponent>();
+	cutsceneCamera->AddComponent<FreeCameraController>();
+
+	AddGameObject(cutsceneCamera);
+
     // =====================================================
     // SkyBox
     // =====================================================
 
     GameObject* sky =
-        new GameObject("skymap_Sunset");
+        new GameObject("skymap_Night");
 
     SkyBoxRenderer* skyRenderer =
         sky->AddComponent<SkyBoxRenderer>(
-            resourceManager->GetCubeMap("skymap_Sunset")
+            resourceManager->GetCubeMap("skymap_Night")
         );
 
     bool result =
@@ -103,9 +146,337 @@ void SakuraScene::Initialize(ResourceManager* resourceManager)
         return;
     }
 
-	AddGameObject(sky);
+    AddGameObject(sky);
 
-    
+    // =====================================================
+// Sakura Orbiting SpotLight
+// =====================================================
+
+// 공전 중심
+    GameObject* spotOrbitCenter =
+        new GameObject("SpotOrbitCenter");
+
+    spotOrbitCenter->transform.SetWorldPosition({
+        0.0f, 250.0f, 0.0f
+        });
+
+    AddGameObject(spotOrbitCenter);
+
+    // SpotLight GameObject
+    GameObject* orbitSpotObject =
+        new GameObject("OrbitSpotLight");
+
+    orbitSpotObject->transform.SetWorldPosition({
+        180.0f, 250.0f, 0.0f
+        });
+
+    // 바로 아래 방향을 비추도록 설정
+    orbitSpotObject->transform.SetLocalEulerAngles({
+        90.0f, 0.0f, 0.0f
+        });
+
+    // SpotLight
+    SpotLight* orbitSpot =
+        orbitSpotObject->AddComponent<SpotLight>();
+
+    // 은은한 달빛
+    orbitSpot->SetDiffuseColor({
+        0.75f, 0.85f, 1.0f, 1.0f
+        });
+
+    orbitSpot->SetIntensity(5.5f);
+    orbitSpot->SetRange(600.0f);
+
+    orbitSpot->SetAttenuation({
+        1.0f, 0.001f, 0.000005f
+        });
+
+    orbitSpot->SetInnerAngle(15.0f);
+    orbitSpot->SetOuterAngle(30.0f);
+
+    // 공전
+    orbitSpotObject->AddComponent<Orbiter>(
+        &spotOrbitCenter->transform,
+        100.0f,  // 공전 반지름
+        0.1f,    // 공전 속도
+        0.0f     // 시작 각도
+    );
+
+    AddGameObject(orbitSpotObject);
+
+    // =====================================================
+    // Sakura Terrace
+    // =====================================================
+
+    ModelClass* sakuraterraceModel =
+        resourceManager->GetModel("Sakura_Terrace");
+    if (!sakuraterraceModel)
+    {
+        return;
+    }
+
+    // Material 생성
+    Material* sakuraterraceMaterial = CreateMaterial();
+
+    sakuraterraceMaterial->SetShaderType(ShaderType::Phong);
+    sakuraterraceMaterial->SetSpecularColor({ 0.2f, 0.2f, 0.2f, 1.0f });
+
+    // Diffuse Texture
+    sakuraterraceMaterial->SetDiffuseTexture(
+        resourceManager->LoadTexture(
+            "SakuraTerraceTexture",
+            L"./data/Sakura/Sakura_Terrace.dds"
+        )
+    );
+
+    // Normal Map
+    sakuraterraceMaterial->SetNormalMap(
+        resourceManager->LoadTexture(
+            "SakuraTerraceNormal",
+            L"./data/Sakura/Sakura_Terrace_Normal.dds"
+        )
+    );
+
+    // GameObject 생성
+    GameObject* sakuraterrace =
+        new GameObject("Sakura_Terrace");
+
+    // Transform
+    sakuraterrace->transform.SetWorldPosition({
+        0.0f, -50.0f, 0.0f
+        });
+
+    sakuraterrace->transform.SetLocalEulerAngles(
+        { 90.0f, 0.0f, 180.0f }
+    );
+
+    sakuraterrace->transform.SetWorldScale({
+        500.0f, 500.0f, 500.0f
+        });
+
+    // Renderer
+    sakuraterrace->AddComponent<ModelRenderer>(
+        sakuraterraceModel,
+        sakuraterraceMaterial
+    );
+
+    // Scene 등록
+    AddGameObject(sakuraterrace);
+
+
+    // =====================================================
+    // Sakura Stairs (계단)
+    // =====================================================
+
+    ModelClass* sakurastairsModel =
+        resourceManager->GetModel("Sakura_Stairs");
+
+    if (!sakurastairsModel)
+    {
+        return;
+    }
+
+    Material* sakurastairsMaterial = CreateMaterial();
+
+    sakurastairsMaterial->SetShaderType(ShaderType::Phong);
+    sakurastairsMaterial->SetSpecularColor({ 0.2f, 0.2f, 0.2f, 1.0f });
+
+    sakurastairsMaterial->SetDiffuseTexture(
+        resourceManager->LoadTexture(
+            "SakuraStairsTexture",
+            L"./data/Sakura/Sakura_Stairs.dds"
+        )
+    );
+
+    sakurastairsMaterial->SetNormalMap(
+        resourceManager->LoadTexture(
+            "SakuraStairsNormal",
+            L"./data/Sakura/Sakura_Stairs_Normal.dds"
+        )
+    );
+
+    GameObject* sakurastairs =
+        new GameObject("Sakura_Stairs");
+
+    sakurastairs->transform.SetWorldPosition({
+        0.0f, -40.0f, 260.0f
+        });
+
+    sakurastairs->transform.SetLocalEulerAngles({
+        90.0f, 0.0f, 0.0f
+        });
+
+    sakurastairs->transform.SetWorldScale({
+        170.0f, 170.0f, 170.0f
+        });
+
+    sakurastairs->AddComponent<ModelRenderer>(
+        sakurastairsModel,
+        sakurastairsMaterial
+    );
+
+    AddGameObject(sakurastairs);
+
+    // =====================================================
+    // Sakura FlatRock(평평한 돌)
+    // =====================================================
+
+    ModelClass* sakuraflatrockModel =
+        resourceManager->GetModel("Sakura_FlatRock");
+
+    if (!sakuraflatrockModel)
+    {
+        return;
+    }
+
+    Material* sakuraflatrockMaterial = CreateMaterial();
+
+    sakuraflatrockMaterial->SetShaderType(ShaderType::Phong);
+    sakuraflatrockMaterial->SetSpecularColor({ 0.2f, 0.2f, 0.2f, 1.0f });
+
+    sakuraflatrockMaterial->SetDiffuseTexture(
+        resourceManager->LoadTexture(
+            "SakuraFlatRockTexture",
+            L"./data/Sakura/Sakura_FlatRock.dds"
+        )
+    );
+
+    sakuraflatrockMaterial->SetNormalMap(
+        resourceManager->LoadTexture(
+            "SakuraFlatRockNormal",
+            L"./data/Sakura/Sakura_FlatRock_Normal.dds"
+        )
+    );
+
+    GameObject* sakuraflatrock =
+        new GameObject("Sakura_FlatRock");
+
+    sakuraflatrock->transform.SetWorldPosition({
+        0.0f, -60.0f, 460.0f
+        });
+
+    sakuraflatrock->transform.SetLocalEulerAngles({
+        90.0f, 0.0f, 0.0f
+        });
+
+    sakuraflatrock->transform.SetWorldScale({
+        500.0f, 300.0f, 500.0f
+        });
+
+    sakuraflatrock->AddComponent<ModelRenderer>(
+        sakuraflatrockModel,
+        sakuraflatrockMaterial
+    );
+
+    AddGameObject(sakuraflatrock);
+
+
+
+    // =====================================================
+    // Sakura Torii (도리이)
+    // =====================================================
+
+    ModelClass* sakuratoriiModel =
+        resourceManager->GetModel("Sakura_Torii");
+
+    if (!sakuratoriiModel)
+    {
+        return;
+    }
+
+    Material* sakuratoriiMaterial = CreateMaterial();
+
+    sakuratoriiMaterial->SetShaderType(ShaderType::Phong);
+    sakuratoriiMaterial->SetSpecularColor({ 0.2f, 0.2f, 0.2f, 1.0f });
+
+    sakuratoriiMaterial->SetDiffuseTexture(
+        resourceManager->LoadTexture(
+            "SakuraToriiTexture",
+            L"./data/Sakura/Sakura_Torii.dds"
+        )
+    );
+
+    sakuratoriiMaterial->SetNormalMap(
+        resourceManager->LoadTexture(
+            "SakuraToriiNormal",
+            L"./data/Sakura/Sakura_Torii_Normal.dds"
+        )
+    );
+
+    GameObject* sakuratorii =
+        new GameObject("Sakura_Torii");
+
+    sakuratorii->transform.SetWorldPosition({
+        0.0f, 45.0f, 350.0f
+        });
+
+    sakuratorii->transform.SetLocalEulerAngles({
+        90.0f, 0.0f, 0.0f
+        });
+
+    sakuratorii->transform.SetWorldScale({
+        150.0f, 150.0f, 150.0f
+        });
+
+    sakuratorii->AddComponent<ModelRenderer>(
+        sakuratoriiModel,
+        sakuratoriiMaterial
+    );
+
+    AddGameObject(sakuratorii);
+
+    // =====================================================
+    // Sakura FlatRock2(평평한 돌2)
+    // =====================================================
+
+    ModelClass* sakuraflatrockModel2 =
+        resourceManager->GetModel("Sakura_FlatRock");
+
+    if (!sakuraflatrockModel2)
+    {
+        return;
+    }
+
+    Material* sakuraflatrockMaterial2 = CreateMaterial();
+
+    sakuraflatrockMaterial2->SetShaderType(ShaderType::Phong);
+    sakuraflatrockMaterial2->SetSpecularColor({ 0.2f, 0.2f, 0.2f, 1.0f });
+
+    sakuraflatrockMaterial2->SetDiffuseTexture(
+        resourceManager->LoadTexture(
+            "SakuraFlatRockTexture",
+            L"./data/Sakura/Sakura_FlatRock.dds"
+        )
+    );
+
+    sakuraflatrockMaterial2->SetNormalMap(
+        resourceManager->LoadTexture(
+            "SakuraFlatRockNormal",
+            L"./data/Sakura/Sakura_FlatRock_Normal.dds"
+        )
+    );
+
+    GameObject* sakuraflatrock2 =
+        new GameObject("Sakura_FlatRock2");
+
+    sakuraflatrock2->transform.SetWorldPosition({
+        -460.0f, -60.0f, 500.0f
+        });
+
+    sakuraflatrock2->transform.SetLocalEulerAngles({
+        90.0f, 45.0f, 0.0f
+        });
+
+    sakuraflatrock2->transform.SetWorldScale({
+        500.0f, 300.0f, 530.0f
+        });
+
+    sakuraflatrock2->AddComponent<ModelRenderer>(
+        sakuraflatrockModel2,
+        sakuraflatrockMaterial2
+    );
+
+    AddGameObject(sakuraflatrock2);
 
     // =====================================================
     // Sakura Bridge
@@ -123,11 +494,21 @@ void SakuraScene::Initialize(ResourceManager* resourceManager)
     Material* sakurabridgeMaterial = CreateMaterial();
 
     sakurabridgeMaterial->SetShaderType(ShaderType::Phong);
+    sakurabridgeMaterial->SetSpecularColor({ 0.2f, 0.2f, 0.2f, 1.0f });
 
+    // Diffuse Texture
     sakurabridgeMaterial->SetDiffuseTexture(
         resourceManager->LoadTexture(
             "SakuraBridgeTexture",
             L"./data/Sakura/Sakura_Bridge.dds"
+        )
+    );
+
+    // Normal Map
+    sakurabridgeMaterial->SetNormalMap(
+        resourceManager->LoadTexture(
+            "SakuraBridgeNormal",
+            L"./data/Sakura/Sakura_Bridge_Normal.dds"
         )
     );
 
@@ -137,15 +518,15 @@ void SakuraScene::Initialize(ResourceManager* resourceManager)
 
     // Transform
     sakurabridge->transform.SetWorldPosition({
-        100.0f, 0.0f, 0.0f
+        -230.0f, 28.0f, 450.0f
         });
 
     sakurabridge->transform.SetLocalEulerAngles(
         { 90.0f, 0.0f, 0.0f }
-        );
+    );
 
     sakurabridge->transform.SetWorldScale({
-        100.0f, 100.0f, 100.0f
+        150.0f, 150.0f, 150.0f
         });
 
     // Renderer
@@ -157,61 +538,499 @@ void SakuraScene::Initialize(ResourceManager* resourceManager)
     // Scene 등록
     AddGameObject(sakurabridge);
 
-
     // =====================================================
-    // Sakura Terrace
+    // Sakura Pavilion (정자)
     // =====================================================
 
-    ModelClass* sakuraterraceModel =
-        resourceManager->GetModel("Sakura_Terrace");
-    if (!sakuraterraceModel)
+    ModelClass* sakurapavilionModel =
+        resourceManager->GetModel("Sakura_Pavilion");
+
+    if (!sakurapavilionModel)
     {
         return;
     }
 
-    // Material 생성
-    Material* sakuraterraceMaterial = CreateMaterial();
+    Material* sakurapavilionMaterial = CreateMaterial();
 
-    sakuraterraceMaterial->SetShaderType(ShaderType::Phong);
+    sakurapavilionMaterial->SetShaderType(ShaderType::Phong);
+    sakurapavilionMaterial->SetSpecularColor({ 0.2f, 0.2f, 0.2f, 1.0f });
 
-    sakuraterraceMaterial->SetDiffuseTexture(
+    sakurapavilionMaterial->SetDiffuseTexture(
         resourceManager->LoadTexture(
-            "SakuraTerraceTexture",
-            L"./data/Sakura/Sakura_Terrace.dds"
+            "SakuraPavilionTexture",
+            L"./data/Sakura/Sakura_Pavilion.dds"
         )
     );
 
-    // GameObject 생성
-    GameObject* sakuraterrace =
-        new GameObject("Sakura_Terrace");
-
-    // Transform
-    sakuraterrace->transform.SetWorldPosition({
-        0.0f, 0.0f, 0.0f
-        });
-
-    sakuraterrace->transform.SetLocalEulerAngles(
-        { 90.0f, 0.0f, 0.0f }
+    sakurapavilionMaterial->SetNormalMap(
+        resourceManager->LoadTexture(
+            "SakuraPavilionNormal",
+            L"./data/Sakura/Sakura_Pavilion_Normal.dds"
+        )
     );
 
-    sakuraterrace->transform.SetWorldScale({
-        100.0f, 100.0f, 100.0f
+    GameObject* sakurapavilion =
+        new GameObject("Sakura_Pavilion");
+
+    sakurapavilion->transform.SetWorldPosition({
+        -450.0f, 77.0f, 470.0f
         });
 
-    // Renderer
-    sakuraterrace->AddComponent<ModelRenderer>(
-        sakuraterraceModel,
-        sakuraterraceMaterial
+    sakurapavilion->transform.SetLocalEulerAngles({
+        90.0f, 0.0f, 90.0f
+        });
+
+    sakurapavilion->transform.SetWorldScale({
+        200.0f, 200.0f, 200.0f
+        });
+
+    sakurapavilion->AddComponent<ModelRenderer>(
+        sakurapavilionModel,
+        sakurapavilionMaterial
     );
+
+    AddGameObject(sakurapavilion);
+
+
+    // =====================================================
+    // Sakura Shrine (신사)
+    // =====================================================
+
+    ModelClass* sakurashrineModel =
+        resourceManager->GetModel("Sakura_Shrine");
+
+    if (!sakurashrineModel)
+    {
+        return;
+    }
+
+    Material* sakurashrineMaterial = CreateMaterial();
+
+    sakurashrineMaterial->SetShaderType(ShaderType::Phong);
+    sakurashrineMaterial->SetSpecularColor({ 0.2f, 0.2f, 0.2f, 1.0f });
+
+    sakurashrineMaterial->SetDiffuseTexture(
+        resourceManager->LoadTexture(
+            "SakuraShrineTexture",
+            L"./data/Sakura/Sakura_Shrine.dds"
+        )
+    );
+
+    sakurashrineMaterial->SetNormalMap(
+        resourceManager->LoadTexture(
+            "SakuraShrineNormal",
+            L"./data/Sakura/Sakura_Shrine_Normal.dds"
+        )
+    );
+
+    GameObject* sakurashrine =
+        new GameObject("Sakura_Shrine");
+
+    sakurashrine->transform.SetWorldPosition({
+        0.0f, 79.3f, 480.0f
+        });
+
+    sakurashrine->transform.SetLocalEulerAngles({
+        90.0f, 0.0f, 0.0f
+        });
+
+    sakurashrine->transform.SetWorldScale({
+        200.0f, 200.0f, 200.0f
+        });
+
+    sakurashrine->AddComponent<ModelRenderer>(
+        sakurashrineModel,
+        sakurashrineMaterial
+    );
+
+    AddGameObject(sakurashrine);
+
+    // =====================================================
+    // Sakura Stone Lantern (석등)
+    // =====================================================
+
+    ModelClass* sakurastonelanternModel =
+        resourceManager->GetModel("Sakura_StoneLantern");
+
+    if (!sakurastonelanternModel)
+    {
+        return;
+    }
+
+    Material* sakurastonelanternMaterial = CreateMaterial();
+
+    sakurastonelanternMaterial->SetShaderType(ShaderType::Phong);
+    sakurastonelanternMaterial->SetSpecularColor({ 0.2f, 0.2f, 0.2f, 1.0f });
+
+    sakurastonelanternMaterial->SetDiffuseTexture(
+        resourceManager->LoadTexture(
+            "SakuraStoneLanternTexture",
+            L"./data/Sakura/Sakura_StoneLantern.dds"
+        )
+    );
+
+    sakurastonelanternMaterial->SetNormalMap(
+        resourceManager->LoadTexture(
+            "SakuraStoneLanternNormal",
+            L"./data/Sakura/Sakura_StoneLantern_Normal.dds"
+        )
+    );
+
+    GameObject* sakurastonelantern =
+        new GameObject("Sakura_StoneLantern");
+
+    sakurastonelantern->transform.SetWorldPosition({
+        35.0f, -50.0f, 170.0f
+        });
+
+    sakurastonelantern->transform.SetLocalEulerAngles({
+        90.0f, 0.0f, 0.0f
+        });
+
+    sakurastonelantern->transform.SetWorldScale({
+        50.0f, 50.0f, 50.0f
+        });
+
+    sakurastonelantern->AddComponent<ModelRenderer>(
+        sakurastonelanternModel,
+        sakurastonelanternMaterial
+    );
+
+    AddGameObject(sakurastonelantern);
+
+    // Sakura_StoneLantern Point Light
+    GameObject* sakurastonelanternLightObject =
+        new GameObject("Sakura_StoneLantern_Light");
+
+    sakurastonelanternLightObject->SetParent(sakurastonelantern);
+
+    // 광원 위치 (World Position) - 실제 발광부에 맞춰 조절
+    sakurastonelanternLightObject->transform.SetWorldPosition({
+        35.0f, -30.0f, 170.0f
+        });
+
+    PointLight* sakurastonelanternLight =
+        sakurastonelanternLightObject->AddComponent<PointLight>();
+
+    sakurastonelanternLight->SetDiffuseColor({
+        1.0f, 0.45f, 0.12f, 1.0f
+        });
+
+    sakurastonelanternLight->SetIntensity(8.6f);
+    sakurastonelanternLight->SetRange(150.0f);
+    sakurastonelanternLight->SetAttenuation({
+        1.0f, 0.01f, 0.0001f
+        });
+
+    AddGameObject(sakurastonelanternLightObject);
+
+    // =====================================================
+    // Sakura Stone Lantern2 (석등2)
+    // =====================================================
+
+    ModelClass* sakurastonelantern2Model =
+        resourceManager->GetModel("Sakura_StoneLantern");
+
+    if (!sakurastonelantern2Model)
+    {
+        return;
+    }
+
+    Material* sakurastonelantern2Material = CreateMaterial();
+
+    sakurastonelantern2Material->SetShaderType(ShaderType::Phong);
+    sakurastonelantern2Material->SetSpecularColor({ 0.2f, 0.2f, 0.2f, 1.0f });
+
+    sakurastonelantern2Material->SetDiffuseTexture(
+        resourceManager->LoadTexture(
+            "SakuraStoneLanternTexture",
+            L"./data/Sakura/Sakura_StoneLantern.dds"
+        )
+    );
+
+    sakurastonelantern2Material->SetNormalMap(
+        resourceManager->LoadTexture(
+            "SakuraStoneLanternNormal",
+            L"./data/Sakura/Sakura_StoneLantern_Normal.dds"
+        )
+    );
+
+    GameObject* sakurastonelantern2 =
+        new GameObject("Sakura_StoneLantern2");
+
+    sakurastonelantern2->transform.SetWorldPosition({
+        -35.0f, -50.0f, 170.0f
+        });
+
+    sakurastonelantern2->transform.SetLocalEulerAngles({
+        90.0f, 0.0f, 0.0f
+        });
+
+    sakurastonelantern2->transform.SetWorldScale({
+        50.0f, 50.0f, 50.0f
+        });
+
+    sakurastonelantern2->AddComponent<ModelRenderer>(
+        sakurastonelantern2Model,
+        sakurastonelantern2Material
+    );
+
+    AddGameObject(sakurastonelantern2);
+
+    // Sakura_StoneLantern2 Point Light
+    GameObject* sakurastonelantern2LightObject =
+        new GameObject("Sakura_StoneLantern2_Light");
+
+    sakurastonelantern2LightObject->SetParent(sakurastonelantern2);
+
+    // 광원 위치 (World Position) - 실제 발광부에 맞춰 조절
+    sakurastonelantern2LightObject->transform.SetWorldPosition({
+        -35.0f, -30.0f, 170.0f
+        });
+
+    PointLight* sakurastonelantern2Light =
+        sakurastonelantern2LightObject->AddComponent<PointLight>();
+
+    sakurastonelantern2Light->SetDiffuseColor({
+        1.0f, 0.45f, 0.12f, 1.0f
+        });
+
+    sakurastonelantern2Light->SetIntensity(8.6f);
+    sakurastonelantern2Light->SetRange(150.0f);
+    sakurastonelantern2Light->SetAttenuation({
+        1.0f, 0.01f, 0.0001f
+        });
+
+    AddGameObject(sakurastonelantern2LightObject);
+
+    // =====================================================
+    // Sakura Tree (벚꽃나무)
+    // =====================================================
+
+    ModelClass* sakuratreeModel =
+        resourceManager->GetModel("Sakura_Tree");
+
+    if (!sakuratreeModel)
+    {
+        return;
+    }
+
+    Material* sakuratreeMaterial = CreateMaterial();
+
+    sakuratreeMaterial->SetShaderType(ShaderType::Phong);
+    sakuratreeMaterial->SetSpecularColor({ 0.2f, 0.2f, 0.2f, 1.0f });
+
+    sakuratreeMaterial->SetDiffuseTexture(
+        resourceManager->LoadTexture(
+            "SakuraTreeTexture",
+            L"./data/Sakura/Sakura_Tree.dds"
+        )
+    );
+
+    sakuratreeMaterial->SetNormalMap(
+        resourceManager->LoadTexture(
+            "SakuraTreeNormal",
+            L"./data/Sakura/Sakura_Tree_Normal.dds"
+        )
+    );
+
+    GameObject* sakuratree =
+        new GameObject("Sakura_Tree");
+
+    sakuratree->transform.SetWorldPosition({
+        120.0f, 15.0f, 0.0f
+        });
+
+    sakuratree->transform.SetLocalEulerAngles({
+        90.0f, 0.0f, 90.0f
+        });
+
+    sakuratree->transform.SetWorldScale({
+        300.0f, 300.0f, 300.0f
+        });
+
+    sakuratree->AddComponent<ModelRenderer>(
+        sakuratreeModel,
+        sakuratreeMaterial
+    );
+
+    AddGameObject(sakuratree);
+
+    // =====================================================
+    // Sakura Lantern (등불)
+    // =====================================================
+
+    ModelClass* sakuralanternModel =
+        resourceManager->GetModel("Sakura_Lantern");
+
+    if (!sakuralanternModel)
+    {
+        return;
+    }
+
+    Material* sakuralanternMaterial = CreateMaterial();
+
+    sakuralanternMaterial->SetShaderType(ShaderType::Phong);
+    sakuralanternMaterial->SetSpecularColor({ 0.2f, 0.2f, 0.2f, 1.0f });
+
+    sakuralanternMaterial->SetDiffuseTexture(
+        resourceManager->LoadTexture(
+            "SakuraLanternTexture",
+            L"./data/Sakura/Sakura_Lantern.dds"
+        )
+    );
+
+    sakuralanternMaterial->SetNormalMap(
+        resourceManager->LoadTexture(
+            "SakuraLanternNormal",
+            L"./data/Sakura/Sakura_Lantern_Normal.dds"
+        )
+    );
+
+    GameObject* sakuralantern =
+        new GameObject("Sakura_Lantern");
+
+    sakuralantern->transform.SetWorldPosition({
+        125.0f, -25.0f, 40.0f
+        });
+
+    sakuralantern->transform.SetLocalEulerAngles({
+        90.0f, 0.0f, 0.0f
+        });
+
+    sakuralantern->transform.SetWorldScale({
+        40.0f, 40.0f, 40.0f
+        });
+
+    sakuralantern->AddComponent<ModelRenderer>(
+        sakuralanternModel,
+        sakuralanternMaterial
+    );
+
+    AddGameObject(sakuralantern);
+
+    // Sakura_Lantern Point Light
+    GameObject* sakuralanternLightObject =
+        new GameObject("Sakura_Lantern_Light");
+
+    sakuralanternLightObject->SetParent(sakuralantern);
+
+    // 광원 위치 (World Position) - 실제 발광부에 맞춰 조절
+    sakuralanternLightObject->transform.SetWorldPosition({
+        125.0f, -40.0f, 40.0f
+        });
+
+    PointLight* sakuralanternLight =
+        sakuralanternLightObject->AddComponent<PointLight>();
+
+    sakuralanternLight->SetDiffuseColor({
+        1.0f, 0.45f, 0.12f, 1.0f
+        });
+
+    sakuralanternLight->SetIntensity(8.6f);
+    sakuralanternLight->SetRange(150.0f);
+    sakuralanternLight->SetAttenuation({
+        1.0f, 0.01f, 0.0001f
+        });
+
+    AddGameObject(sakuralanternLightObject);
+
+    // =====================================================
+    // Sakura Island (부유섬)
+    // =====================================================
+
+    ModelClass* sakuraislandModel =
+        resourceManager->GetModel("Sakura_Island");
+
+    if (!sakuraislandModel)
+    {
+        return;
+    }
+
+    Material* sakuraislandMaterial = CreateMaterial();
+
+    sakuraislandMaterial->SetShaderType(ShaderType::Phong);
+    sakuraislandMaterial->SetSpecularColor({ 0.2f, 0.2f, 0.2f, 1.0f });
+
+    sakuraislandMaterial->SetDiffuseTexture(
+        resourceManager->LoadTexture(
+            "SakuraIslandTexture",
+            L"./data/Sakura/Sakura_Island.dds"
+        )
+    );
+
+    sakuraislandMaterial->SetNormalMap(
+        resourceManager->LoadTexture(
+            "SakuraIslandNormal",
+            L"./data/Sakura/Sakura_Island_Normal.dds"
+        )
+    );
+
+    GameObject* sakuraisland =
+        new GameObject("Sakura_Island");
+
+    sakuraisland->transform.SetWorldPosition({
+        -300.0f, 0.0f, 800.0f
+        });
+
+    sakuraisland->transform.SetLocalEulerAngles({
+        90.0f, 0.0f, 0.0f
+        });
+
+    sakuraisland->transform.SetWorldScale({
+        400.0f, 400.0f, 400.0f
+        });
+
+    sakuraisland->AddComponent<ModelRenderer>(
+        sakuraislandModel,
+        sakuraislandMaterial
+    );
+
+    sakuraisland->AddComponent<Floater>(
+        20.0f,
+        0.5f,
+        1.0f
+    );
+
+    AddGameObject(sakuraisland);
+
+    // =====================================================
+    // Sakura Island Point Light
+    // =====================================================
+
+    GameObject* sakuraislandLightObject =
+        new GameObject("Sakura_Island_Light");
+
+    // 부유섬의 자식으로 설정
+    sakuraislandLightObject->SetParent(sakuraisland);
+
+	// 광원 위치 (Local Position) - 부유섬의 중심에서 약간 위쪽으로 조절
+    sakuraislandLightObject->transform.SetLocalPosition({
+        0.0f, -0.23f, -0.2f
+        });
+
+    // Point Light 생성
+    PointLight* sakuraislandLight =
+        sakuraislandLightObject->AddComponent<PointLight>();
+
+    // 푸른빛
+    sakuraislandLight->SetDiffuseColor({
+        0.2f, 0.5f, 1.0f, 1.0f
+        });
+
+    // 광원 강도
+    sakuraislandLight->SetIntensity(5.0f);
+
+    // 광원 범위
+    sakuraislandLight->SetRange(300.0f);
+
+    // 거리 감쇠
+    sakuraislandLight->SetAttenuation({
+        1.0f, 0.005f, 0.00005f
+        });
 
     // Scene 등록
-    AddGameObject(sakuraterrace);
+    AddGameObject(sakuraislandLightObject);
 
 
-    
-}
-
-void SakuraScene::Update(float deltaTime)
-{
-    Scene::Update(deltaTime);
 }

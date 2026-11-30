@@ -5,7 +5,7 @@
 #include "SceneManager.h"
 #include "InputManager.h"
 #include "Transform.h"
-
+#include "Scene.h"
 #include <chrono>
 
 
@@ -243,21 +243,43 @@ bool GraphicsClass::Frame(int fps, int cpu)
         deltaTime
     );
 
+
     m_PerformanceTextTimer += deltaTime;
 
-    // 0.5초마다 텍스트 갱신
+    // 0.5초마다 통계 및 텍스트 갱신
     if (m_PerformanceTextTimer >= 0.5f)
     {
+        Scene* currentScene =
+            m_SceneManager->GetCurrentScene();
+
+        // Scene Statistics
+        if (currentScene)
+        {
+            m_PerformanceMonitor.SetObjectCount(
+                currentScene->GetObjectCount()
+            );
+
+            m_PerformanceMonitor.SetPolygonCount(
+                currentScene->GetPolygonCount()
+            );
+        }
+        else
+        {
+            m_PerformanceMonitor.SetObjectCount(0);
+            m_PerformanceMonitor.SetPolygonCount(0);
+        }
+
+        // HUD Update
         if (!m_Text->SetPerformanceInfo(
             m_PerformanceMonitor.GetFPS(),
             m_PerformanceMonitor.GetCPUUsage(),
             m_PerformanceMonitor.GetFrameTime(),
             m_PerformanceMonitor.GetMemoryUsageMB(),
-            -1,  // Object Count
-            -1,  // Polygon Count
+            m_PerformanceMonitor.GetObjectCount(),
+            m_PerformanceMonitor.GetPolygonCount(),
             m_PerformanceMonitor.GetScreenWidth(),
             m_PerformanceMonitor.GetScreenHeight(),
-            Transform::s_UseDirtyFlag,  // Dirty Flag ON/OFF
+            Transform::s_UseDirtyFlag,
             m_D3D->GetDeviceContext()
         ))
         {
@@ -266,6 +288,10 @@ bool GraphicsClass::Frame(int fps, int cpu)
 
         m_PerformanceTextTimer = 0.0f;
     }
+
+    
+
+        
 
 
     // =====================================================

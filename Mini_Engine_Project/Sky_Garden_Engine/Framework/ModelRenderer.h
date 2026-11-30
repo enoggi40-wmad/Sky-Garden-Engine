@@ -35,6 +35,7 @@ public:
 
     void SetShaderType(ShaderType type);
     ShaderType GetShaderType() const;
+    int GetPolygonCount() const override;
 
 private:
     ModelClass* m_Model;

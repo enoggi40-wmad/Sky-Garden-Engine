@@ -27,6 +27,8 @@ public:
         const RenderContext& context
     ) override;
 
+    int GetPolygonCount() const override;
+
 
 private:
     // SkyBox Àü¿ë Sphere Geometry

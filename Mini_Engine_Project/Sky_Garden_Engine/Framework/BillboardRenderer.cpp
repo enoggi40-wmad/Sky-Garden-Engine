@@ -97,3 +97,11 @@ bool BillboardRenderer::Render(
 
     return true;
 }
+
+int BillboardRenderer::GetPolygonCount() const
+{
+    if (!m_Model)
+        return 0;
+
+    return m_Model->GetPolygonCount();
+}

@@ -140,3 +140,28 @@ bool RendererManager::Render(
 
     return true;
 }
+
+int RendererManager::GetPolygonCount() const
+{
+    int polygonCount = 0;
+
+    // Opaque Renderers
+    for (Renderer* renderer : m_OpaqueRenderers)
+    {
+        if (renderer)
+        {
+            polygonCount += renderer->GetPolygonCount();
+        }
+    }
+
+    // Transparent Renderers
+    for (Renderer* renderer : m_TransparentRenderers)
+    {
+        if (renderer)
+        {
+            polygonCount += renderer->GetPolygonCount();
+        }
+    }
+
+    return polygonCount;
+}

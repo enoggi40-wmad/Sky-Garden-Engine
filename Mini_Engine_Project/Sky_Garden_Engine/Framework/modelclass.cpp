@@ -105,6 +105,10 @@ int ModelClass::GetIndexCount()
 	return m_indexCount;
 }
 
+int ModelClass::GetPolygonCount() const
+{
+	return m_indexCount / 3;
+}
 
 
 

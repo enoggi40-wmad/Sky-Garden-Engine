@@ -57,6 +57,9 @@ public:
         return m_LightManager;
     }
 
+    int GetObjectCount() const;
+    int GetPolygonCount() const;
+
 protected:
     CameraComponent* m_ActiveCamera;
 	RendererManager* m_RendererManager;

@@ -22,6 +22,10 @@ public:
     void SetTransparent(bool transparent);
     bool IsTransparent() const;
     DirectX::XMFLOAT3 GetPosition() const;
+    virtual int GetPolygonCount() const
+    {
+        return 0;
+    }
 
 protected:
     bool m_IsTransparent;

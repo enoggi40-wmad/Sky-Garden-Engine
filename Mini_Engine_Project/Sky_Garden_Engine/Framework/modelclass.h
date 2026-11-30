@@ -55,6 +55,7 @@ public:
 	void Render(ID3D11DeviceContext*);
 
 	int GetIndexCount();
+	int GetPolygonCount() const;
 	ID3D11ShaderResourceView* GetTexture();
 
 	// 흙 텍스처와 혼합 마스크 로드

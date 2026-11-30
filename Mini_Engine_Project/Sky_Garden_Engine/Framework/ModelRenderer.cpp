@@ -74,6 +74,14 @@ ShaderType ModelRenderer::GetShaderType() const
     return m_ShaderType;
 }
 
+int ModelRenderer::GetPolygonCount() const
+{
+    if (!m_Model)
+        return 0;
+
+    return m_Model->GetPolygonCount();
+}
+
 // =====================================================
 // Render
 // =====================================================

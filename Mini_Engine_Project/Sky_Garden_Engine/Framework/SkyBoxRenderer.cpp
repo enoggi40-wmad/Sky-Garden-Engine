@@ -285,3 +285,11 @@ bool SkyBoxRenderer::Render(
 
     return result;
 }
+
+int SkyBoxRenderer::GetPolygonCount() const
+{
+    if (!m_SkySphere)
+        return 0;
+
+    return m_SkySphere->GetIndexCount() / 3;
+}

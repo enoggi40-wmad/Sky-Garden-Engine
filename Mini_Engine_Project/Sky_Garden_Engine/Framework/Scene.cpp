@@ -217,3 +217,17 @@ void Scene::SetActiveCamera(CameraComponent* camera)
         m_ActiveCamera->SetActive(true);
     }
 }
+
+int Scene::GetObjectCount() const
+{
+    return static_cast<int>(gameObjects.size());
+}
+
+
+int Scene::GetPolygonCount() const
+{
+    if (!m_RendererManager)
+        return 0;
+
+    return m_RendererManager->GetPolygonCount();
+}

@@ -15,6 +15,7 @@ public:
     bool Render(
         const RenderContext& context
     ) override;
+    int GetPolygonCount() const override;
 private:
     ModelClass* m_Model;
     Material* m_Material = nullptr;

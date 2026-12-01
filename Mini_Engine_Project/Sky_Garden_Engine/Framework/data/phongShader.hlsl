@@ -27,7 +27,8 @@ cbuffer TextureOptionBuffer : register(b2)
 {
     int useAlphaMap;
     int useNormalMap;
-    float2 textureOptionPadding;
+    int useLightMap;
+    float lightMapIntensity;
 };
 
 // ==========================================
@@ -38,6 +39,7 @@ Texture2D diffuseTexture : register(t0);
 Texture2D secondTexture : register(t1);
 Texture2D alphaMap : register(t2);
 Texture2D normalMap : register(t3);
+Texture2D lightMap : register(t4);
 
 SamplerState SampleType : register(s0);
 
@@ -133,6 +135,31 @@ float4 CalculateTextureColor(PixelInputType input)
 }
 
 // ==========================================
+// Light Mapping
+//
+// 미리 구워둔(baked) 조명 텍스처를 곱해서
+// 그림자 / 차폐(AO) / 색감을 입힌다.
+// 흰색(1) = 변화 없음, 어두울수록 그늘
+// lightMapIntensity : 0 = 끔, 1 = 라이트맵 그대로
+// ==========================================
+
+float3 ApplyLightMap(float3 color, float2 tex)
+{
+    if (useLightMap == 0)
+    {
+        return color;
+    }
+
+    float3 lightValue =
+        lightMap.Sample(SampleType, tex).rgb;
+
+    return color *
+        lerp(float3(1.0f, 1.0f, 1.0f),
+             lightValue,
+             saturate(lightMapIntensity));
+}
+
+// ==========================================
 // Normal Mapping
 // ==========================================
 
@@ -171,6 +198,10 @@ float4 LightPixelShader(PixelInputType input) : SV_TARGET
     // 1. Diffuse / Alpha Mapping
     float4 textureColor =
         CalculateTextureColor(input);
+
+    // 1-1. Light Mapping
+    textureColor.rgb =
+        ApplyLightMap(textureColor.rgb, input.tex);
 
     // 2. 기본 Normal / Normal Mapping
     float3 normal =

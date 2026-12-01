@@ -79,6 +79,26 @@ ID3D11ShaderResourceView* Material::GetNormalMap() const
     return m_NormalMap;
 }
 
+void Material::SetLightMap(ID3D11ShaderResourceView* texture)
+{
+    m_LightMap = texture;
+}
+
+ID3D11ShaderResourceView* Material::GetLightMap() const
+{
+    return m_LightMap;
+}
+
+void Material::SetLightMapIntensity(float intensity)
+{
+    m_LightMapIntensity = intensity;
+}
+
+float Material::GetLightMapIntensity() const
+{
+    return m_LightMapIntensity;
+}
+
 void Material::SetEmissiveColor(
     const DirectX::XMFLOAT4& color)
 {

@@ -52,6 +52,8 @@ bool PhongShaderClass::Render(
     ID3D11ShaderResourceView* secondTexture,
     ID3D11ShaderResourceView* alphaMap,
     ID3D11ShaderResourceView* normalMap,
+    ID3D11ShaderResourceView* lightMap,
+    float lightMapIntensity,
 
     XMFLOAT3 cameraPosition,
     XMFLOAT4 ambientColor,
@@ -72,6 +74,8 @@ bool PhongShaderClass::Render(
         secondTexture,
         alphaMap,
         normalMap,
+        lightMap,
+        lightMapIntensity,
         cameraPosition,
         ambientColor,
         specularColor,
@@ -529,6 +533,8 @@ bool PhongShaderClass::SetShaderParameters(
     ID3D11ShaderResourceView* secondTexture,
     ID3D11ShaderResourceView* alphaMap,
     ID3D11ShaderResourceView* normalMap,
+    ID3D11ShaderResourceView* lightMap,
+    float lightMapIntensity,
 
     XMFLOAT3 cameraPosition,
     XMFLOAT4 ambientColor,
@@ -582,20 +588,21 @@ bool PhongShaderClass::SetShaderParameters(
     );
 
     // ======================================
-    // 2. Texture Resources : PS t0 ~ t3
+    // 2. Texture Resources : PS t0 ~ t4
     // ======================================
 
-    ID3D11ShaderResourceView* textures[4] =
+    ID3D11ShaderResourceView* textures[5] =
     {
         diffuseTexture,
         secondTexture,
         alphaMap,
-        normalMap
+        normalMap,
+        lightMap
     };
 
     deviceContext->PSSetShaderResources(
         0,
-        4,
+        5,
         textures
     );
 
@@ -708,6 +715,9 @@ bool PhongShaderClass::SetShaderParameters(
     const bool useNormalMap =
         normalMap != nullptr;
 
+    const bool useLightMap =
+        lightMap != nullptr;
+
     result = deviceContext->Map(
         m_textureOptionBuffer,
         0,
@@ -730,8 +740,11 @@ bool PhongShaderClass::SetShaderParameters(
     optionPtr->useNormalMap =
         useNormalMap ? 1 : 0;
 
-    optionPtr->padding[0] = 0.0f;
-    optionPtr->padding[1] = 0.0f;
+    optionPtr->useLightMap =
+        useLightMap ? 1 : 0;
+
+    optionPtr->lightMapIntensity =
+        lightMapIntensity;
 
     deviceContext->Unmap(
         m_textureOptionBuffer,

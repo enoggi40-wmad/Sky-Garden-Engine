@@ -31,6 +31,12 @@ public:
     void SetNormalMap(ID3D11ShaderResourceView* texture);
 	ID3D11ShaderResourceView* GetNormalMap() const;
 
+    void SetLightMap(ID3D11ShaderResourceView* texture);
+    ID3D11ShaderResourceView* GetLightMap() const;
+
+    void SetLightMapIntensity(float intensity);
+    float GetLightMapIntensity() const;
+
 private:
     ShaderType m_ShaderType;
 
@@ -42,6 +48,10 @@ private:
     ID3D11ShaderResourceView* m_SecondTexture = nullptr;
     ID3D11ShaderResourceView* m_AlphaMap = nullptr;
     ID3D11ShaderResourceView* m_NormalMap = nullptr;
+    ID3D11ShaderResourceView* m_LightMap = nullptr;
+
+    // 라이트맵 적용 강도 (0 = 끔, 1 = 그대로)
+    float m_LightMapIntensity = 1.0f;
 
 private:
     // 자체 발광 색상

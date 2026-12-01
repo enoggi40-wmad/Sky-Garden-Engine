@@ -48,7 +48,8 @@ private:
     {
         int useAlphaMap;
         int useNormalMap;
-        float padding[2];
+        int useLightMap;
+        float lightMapIntensity;
     };
 
 public:
@@ -74,6 +75,8 @@ public:
         ID3D11ShaderResourceView* secondTexture,
         ID3D11ShaderResourceView* alphaMap,
         ID3D11ShaderResourceView* normalMap,
+        ID3D11ShaderResourceView* lightMap,
+        float lightMapIntensity,
 
         DirectX::XMFLOAT3 cameraPosition,
         DirectX::XMFLOAT4 ambientColor,
@@ -112,6 +115,8 @@ private:
         ID3D11ShaderResourceView* secondTexture,
         ID3D11ShaderResourceView* alphaMap,
         ID3D11ShaderResourceView* normalMap,
+        ID3D11ShaderResourceView* lightMap,
+        float lightMapIntensity,
 
         DirectX::XMFLOAT3 cameraPosition,
         DirectX::XMFLOAT4 ambientColor,

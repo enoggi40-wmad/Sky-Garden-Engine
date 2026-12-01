@@ -117,6 +117,12 @@ bool ModelRenderer::Render(
     ID3D11ShaderResourceView* normalMap =
         m_Material->GetNormalMap();
 
+    ID3D11ShaderResourceView* lightMap =
+        m_Material->GetLightMap();
+
+    float lightMapIntensity =
+        m_Material->GetLightMapIntensity();
+
     // 기본 텍스처 확인
     if (!diffuseTexture)
     {
@@ -218,6 +224,8 @@ bool ModelRenderer::Render(
             secondTexture,
             alphaMap,
             normalMap,
+            lightMap,
+            lightMapIntensity,
 
             // Camera
             context.cameraPosition,

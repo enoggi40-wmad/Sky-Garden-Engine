@@ -255,6 +255,18 @@ void SakuraScene::Initialize(ResourceManager* resourceManager)
         )
     );
 
+    // Light Map : ¿øÇü±¤Àå Á¶¸í (Áß¾Ó ¹àÀ½ -> °¡ÀåÀÚ¸® ±×´Ã)
+    // ±âÁ¸ »ö»ó * ¶óÀÌÆ®¸Ê (Èò»ö = º¯È­ ¾øÀ½)
+    sakuraterraceMaterial->SetLightMap(
+        resourceManager->LoadTexture(
+            "SakuraTerraceLightMap",
+            L"./data/Sakura/Sakura_Terrace_LightMap.dds"
+        )
+    );
+
+    // 0 = ²û, 1 = ¶óÀÌÆ®¸Ê ±×´ë·Î
+    sakuraterraceMaterial->SetLightMapIntensity(1.0f);
+
     // Normal Map
     sakuraterraceMaterial->SetNormalMap(
         resourceManager->LoadTexture(

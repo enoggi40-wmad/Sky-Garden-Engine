@@ -148,7 +148,7 @@ void SakuraScene::Initialize(ResourceManager* resourceManager)
 
     AddGameObject(sky);
 
-    // =====================================================
+// =====================================================
 // Sakura Orbiting SpotLight
 // =====================================================
 
@@ -221,11 +221,37 @@ void SakuraScene::Initialize(ResourceManager* resourceManager)
     sakuraterraceMaterial->SetShaderType(ShaderType::Phong);
     sakuraterraceMaterial->SetSpecularColor({ 0.2f, 0.2f, 0.2f, 1.0f });
 
-    // Diffuse Texture
+    // =================================================
+    // Multi-Texture (Alpha Mapping) : ¿øÇü±¤Àå º¢²É ¹®¾ç
+    //
+    // phongShader.hlsl È¥ÇÕ ±ÔÄ¢:
+    //   color = alpha * Diffuse(t0) + (1 - alpha) * Second(t1)
+    //
+    // Alpha Map Èò»ö(1) = º¢²É »ö»ó (Diffuse)
+    // Alpha Map °ËÁ¤(0) = ±âÁ¸ µ¹/¾ÆÆ²¶ó½º (Second)
+    // =================================================
+
+    // Diffuse Texture : º¢²É »ö»ó (ºÐÈ« Æ¾Æ® ¾ÆÆ²¶ó½º)
     sakuraterraceMaterial->SetDiffuseTexture(
+        resourceManager->LoadTexture(
+            "SakuraPlazaColor",
+            L"./data/Sakura/Sakura_Plaza_Color.dds"
+        )
+    );
+
+    // Second Texture : ±âÁ¸ Terrace ÅØ½ºÃ³ (µ¹)
+    sakuraterraceMaterial->SetSecondTexture(
         resourceManager->LoadTexture(
             "SakuraTerraceTexture",
             L"./data/Sakura/Sakura_Terrace.dds"
+        )
+    );
+
+    // Alpha Map : ¿øÇü±¤Àå º¢²É ¹®¾ç (Èæ¹é)
+    sakuraterraceMaterial->SetAlphaMap(
+        resourceManager->LoadTexture(
+            "SakuraPlazaAlpha",
+            L"./data/Sakura/Sakura_Plaza_Alpha.dds"
         )
     );
 

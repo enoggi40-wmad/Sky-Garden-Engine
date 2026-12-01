@@ -122,9 +122,6 @@
     <ClCompile Include="UIRenderer.cpp">
       <Filter>Renderers_소스 파일</Filter>
     </ClCompile>
-    <ClCompile Include="ShaderManager.cpp">
-      <Filter>소스 파일</Filter>
-    </ClCompile>
     <ClCompile Include="graphicsclass.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
@@ -211,6 +208,30 @@
     </ClCompile>
     <ClCompile Include="SakuraScene.cpp">
       <Filter>Scenes_소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="SkinnedFbxLoader.cpp">
+      <Filter>ModelLoaders_소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="SkinnedModelClass.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="SkinnedShaderClass.cpp">
+      <Filter>Shaders_소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="SkinnedModelRenderer.cpp">
+      <Filter>Renderers_소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="ShaderManager.cpp">
+      <Filter>Shaders_소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="Animator.cpp">
+      <Filter>InnerComponents_소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="SkinnedAnimation.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="PlayerController.cpp">
+      <Filter>Components_소스 파일</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -385,6 +406,30 @@
     <ClInclude Include="SakuraScene.h">
       <Filter>Scenes_헤더 파일</Filter>
     </ClInclude>
+    <ClInclude Include="SkinnedMeshData.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="SkinnedFbxLoader.h">
+      <Filter>ModelLoaders_헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="SkinnedModelClass.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="SkinnedShaderClass.h">
+      <Filter>Shaders_헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="SkinnedModelRenderer.h">
+      <Filter>Renderers_헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="Animator.h">
+      <Filter>InnerComponents_헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="SkinnedAnimation.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="PlayerController.h">
+      <Filter>Components_헤더 파일</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="data\textureShader.hlsl">
@@ -399,5 +444,10 @@
     <None Include="data\LightingCommon.hlsli">
       <Filter>_리소스 파일</Filter>
     </None>
+  </ItemGroup>
+  <ItemGroup>
+    <FxCompile Include="data\skinnedShader.hlsl">
+      <Filter>_리소스 파일</Filter>
+    </FxCompile>
   </ItemGroup>
 </Project>

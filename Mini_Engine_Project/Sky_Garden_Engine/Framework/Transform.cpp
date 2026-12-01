@@ -597,7 +597,16 @@ void Transform::SetLocalEulerAngles(const XMFLOAT3& eulerDegrees)
 
 XMFLOAT3 Transform::GetLocalEulerAngles() const
 {
-	
+    XMFLOAT4 q = m_LocalRotation;
+
+    float sinPitch = 2.0f * (q.w * q.x - q.y * q.z);
+    sinPitch = (sinPitch > 1.0f) ? 1.0f : (sinPitch < -1.0f ? -1.0f : sinPitch);
+
+    float pitch = asinf(sinPitch);
+    float yaw = atan2f(2.0f * (q.w * q.y + q.x * q.z), 1.0f - 2.0f * (q.x * q.x + q.y * q.y));
+    float roll = atan2f(2.0f * (q.w * q.z + q.x * q.y), 1.0f - 2.0f * (q.x * q.x + q.z * q.z));
+
+    return { XMConvertToDegrees(pitch), XMConvertToDegrees(yaw), XMConvertToDegrees(roll) };
 }
 
 

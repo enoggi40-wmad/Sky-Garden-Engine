@@ -3,6 +3,7 @@
 
 class ResourceManager;
 class CameraComponent;
+class Animator;
 
 class SakuraScene : public Scene
 {
@@ -16,4 +17,8 @@ public:
 private:
     CameraComponent* m_MainCamera = nullptr;
     CameraComponent* m_CutsceneCamera = nullptr;
+	CameraComponent* m_PlayerCamera = nullptr;
+
+    Animator* m_PlayerAnimator = nullptr;
+
 };

@@ -8,7 +8,8 @@
 ShaderManager::ShaderManager()
     : m_TextureShader(nullptr),
     m_PhongShader(nullptr),
-    m_SkyMapShader(nullptr)
+    m_SkyMapShader(nullptr),
+    m_SkinnedShader(nullptr)
 {
 }
 
@@ -65,6 +66,18 @@ bool ShaderManager::Initialize(
         return false;
     }
 
+    // =================================================
+    // Skinned Shader (캐릭터 스키닝)
+    // =================================================
+
+    m_SkinnedShader = new SkinnedShaderClass;        
+
+    if (!m_SkinnedShader->Initialize(device, hwnd))
+    {
+        Shutdown();
+        return false;
+    }
+
     return true;
 }
 
@@ -87,12 +100,24 @@ SkyMapShaderClass* ShaderManager::GetSkyMapShader()
     return m_SkyMapShader;
 }
 
+SkinnedShaderClass* ShaderManager::GetSkinnedShader()
+{
+    return m_SkinnedShader;
+}
+
 // =====================================================
 // Shutdown
 // =====================================================
 
 void ShaderManager::Shutdown()
 {
+    if (m_SkinnedShader)
+    {
+        m_SkinnedShader->Shutdown();
+        delete m_SkinnedShader;
+        m_SkinnedShader = nullptr;
+	}
+
     if (m_SkyMapShader)
     {
         m_SkyMapShader->Shutdown();

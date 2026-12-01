@@ -142,6 +142,7 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="Animator.cpp" />
     <ClCompile Include="BillboardRenderer.cpp" />
     <ClCompile Include="bitmapclass.cpp" />
     <ClCompile Include="CameraComponent.cpp" />
@@ -172,6 +173,7 @@
     <ClCompile Include="Orbiter.cpp" />
     <ClCompile Include="PerformanceMonitor.cpp" />
     <ClCompile Include="PhongShaderClass.cpp" />
+    <ClCompile Include="PlayerController.cpp" />
     <ClCompile Include="PointLight.cpp" />
     <ClCompile Include="Renderer.cpp" />
     <ClCompile Include="RendererManager.cpp" />
@@ -181,6 +183,11 @@
     <ClCompile Include="Scene.cpp" />
     <ClCompile Include="SceneManager.cpp" />
     <ClCompile Include="ShaderManager.cpp" />
+    <ClCompile Include="SkinnedAnimation.cpp" />
+    <ClCompile Include="SkinnedFbxLoader.cpp" />
+    <ClCompile Include="SkinnedModelClass.cpp" />
+    <ClCompile Include="SkinnedModelRenderer.cpp" />
+    <ClCompile Include="SkinnedShaderClass.cpp" />
     <ClCompile Include="SkyBoxRenderer.cpp" />
     <ClCompile Include="SkyMapShaderClass.cpp" />
     <ClCompile Include="SkySphereClass.cpp" />
@@ -196,6 +203,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AlignedAllocationPolicy.h" />
+    <ClInclude Include="Animator.h" />
     <ClInclude Include="BillboardRenderer.h" />
     <ClInclude Include="bitmapclass.h" />
     <ClInclude Include="CameraComponent.h" />
@@ -228,6 +236,7 @@
     <ClInclude Include="Orbiter.h" />
     <ClInclude Include="PerformanceMonitor.h" />
     <ClInclude Include="PhongShaderClass.h" />
+    <ClInclude Include="PlayerController.h" />
     <ClInclude Include="PointLight.h" />
     <ClInclude Include="RenderContext.h" />
     <ClInclude Include="Renderer.h" />
@@ -239,6 +248,12 @@
     <ClInclude Include="SceneManager.h" />
     <ClInclude Include="ShaderManager.h" />
     <ClInclude Include="ShaderType.h" />
+    <ClInclude Include="SkinnedAnimation.h" />
+    <ClInclude Include="SkinnedFbxLoader.h" />
+    <ClInclude Include="SkinnedMeshData.h" />
+    <ClInclude Include="SkinnedModelClass.h" />
+    <ClInclude Include="SkinnedModelRenderer.h" />
+    <ClInclude Include="SkinnedShaderClass.h" />
     <ClInclude Include="SkyBoxRenderer.h" />
     <ClInclude Include="SkyMapShaderClass.h" />
     <ClInclude Include="SkySphereClass.h" />
@@ -272,6 +287,11 @@
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
       <FileType>Document</FileType>
     </None>
+  </ItemGroup>
+  <ItemGroup>
+    <FxCompile Include="data\skinnedShader.hlsl">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
+    </FxCompile>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

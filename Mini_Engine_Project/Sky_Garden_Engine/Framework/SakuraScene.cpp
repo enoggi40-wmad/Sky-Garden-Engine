@@ -19,6 +19,11 @@
 #include "DirectionalLight.h"
 #include "PointLight.h"
 #include "SpotLight.h"
+#include "PlayerController.h"
+
+#include "SkinnedModelClass.h"
+#include "SkinnedModelRenderer.h"
+#include "Animator.h"
 
 SakuraScene::SakuraScene()
 {
@@ -44,10 +49,17 @@ void SakuraScene::Update(float deltaTime)
     {
         SetActiveCamera(m_CutsceneCamera);
     }
+    
+	// 3번 키 : PlayerCamera
+    if ((GetAsyncKeyState('3') & 0x8000) && m_PlayerCamera)
+    {
+        SetActiveCamera(m_PlayerCamera);
+    }
 }
 
 void SakuraScene::Initialize(ResourceManager* resourceManager)
 {
+
     // =====================================================
     // 기본 조명
     // =====================================================
@@ -71,50 +83,6 @@ void SakuraScene::Initialize(ResourceManager* resourceManager)
     sun->SetIntensity(1.2f);
 
     AddGameObject(sunObject);
-
-    // =====================================================
-    // Main Camera
-    // =====================================================
-    GameObject* mainCamera = new GameObject("MainCamera");
-
-    mainCamera->transform.SetWorldPosition({
-        0.0f,
-        -30.0f,
-        -180.0f
-        });
-
-    mainCamera->transform.SetLocalEulerAngles({
-        0.0f, 0.0f, 0.0f
-        });
-
-    m_MainCamera =
-        mainCamera->AddComponent<CameraComponent>();
-    mainCamera->AddComponent<FreeCameraController>();
-
-    SetActiveCamera(m_MainCamera);
-
-    AddGameObject(mainCamera);
-
-    // =====================================================
-	// CutScene Camera
-    // =====================================================
-	GameObject* cutsceneCamera = new GameObject("CutsceneCamera");
-
-    cutsceneCamera->transform.SetWorldPosition({
-        -900.0f,
-        600.0f,
-        -400.0f
-		});
-
-    cutsceneCamera->transform.SetLocalEulerAngles({
-        30.0f, 47.0f, 0.0f
-		});
-
-    m_CutsceneCamera =
-		cutsceneCamera->AddComponent<CameraComponent>();
-	cutsceneCamera->AddComponent<FreeCameraController>();
-
-	AddGameObject(cutsceneCamera);
 
     // =====================================================
     // SkyBox
@@ -148,11 +116,132 @@ void SakuraScene::Initialize(ResourceManager* resourceManager)
 
     AddGameObject(sky);
 
-// =====================================================
-// Sakura Orbiting SpotLight
-// =====================================================
+    // =====================================================
+    // Main Camera
+    // =====================================================
+    GameObject* mainCamera = new GameObject("MainCamera");
 
-// 공전 중심
+    mainCamera->transform.SetWorldPosition({
+        0.0f,
+        -30.0f,
+        -180.0f
+        });
+
+    mainCamera->transform.SetLocalEulerAngles({
+        0.0f, 0.0f, 0.0f
+        });
+
+    m_MainCamera =
+        mainCamera->AddComponent<CameraComponent>();
+    
+
+    SetActiveCamera(m_MainCamera);
+
+    AddGameObject(mainCamera);
+
+    // =====================================================
+	// CutScene Camera
+    // =====================================================
+	GameObject* cutsceneCamera = new GameObject("CutsceneCamera");
+
+    cutsceneCamera->transform.SetWorldPosition({
+        -900.0f,
+        600.0f,
+        -400.0f
+		});
+
+    cutsceneCamera->transform.SetLocalEulerAngles({
+        30.0f, 47.0f, 0.0f
+		});
+
+    m_CutsceneCamera =
+		cutsceneCamera->AddComponent<CameraComponent>();
+	cutsceneCamera->AddComponent<FreeCameraController>();
+
+	AddGameObject(cutsceneCamera);
+
+    
+
+    // =====================================================
+    // Player Character
+    // =====================================================
+
+    SkinnedModelClass* characterModel = new SkinnedModelClass;
+
+    if (characterModel->Initialize(
+        resourceManager->GetDevice(),
+        L"./data/Sakura/Character/Character_Idle.fbx"))
+    {
+        Material* characterMaterial = CreateMaterial();
+
+        characterMaterial->SetDiffuseTexture(
+            resourceManager->LoadTexture(
+                "CharacterTexture",
+                L"./data/Sakura/Character/Character_Maiden_d.dds"
+            )
+        );
+
+        GameObject* player = new GameObject("Player");
+
+        player->transform.SetWorldPosition({ 0.0f, -70.0f, 0.0f });
+        player->transform.SetWorldScale({ 30.0f, 30.0f, 30.0f });
+		player->transform.SetLocalEulerAngles({ 0.0f, 0.0f, 0.0f });
+
+        // AddGameObject 전에 붙여야 RendererManager에 등록됨
+        player->AddComponent<SkinnedModelRenderer>(
+            characterModel,
+            characterMaterial
+        );
+
+        // 애니메이션 (클립 번호는 추가한 순서)
+        Animator* animator =
+            player->AddComponent<Animator>(characterModel);
+
+        animator->AddClips(L"./data/Sakura/Character/Character_Idle.fbx");       // 0
+        animator->AddClips(L"./data/Sakura/Character/Character_Walking.fbx");    // 1
+        animator->AddClips(L"./data/Sakura/Character/Character_Running.fbx");    // 2
+        animator->AddClips(L"./data/Sakura/Character/Character_HappyJump.fbx");  // 3
+
+        animator->Play(0);   // Idle
+
+        m_PlayerAnimator = animator;
+
+        PlayerController* controller =
+            player->AddComponent<PlayerController>(nullptr);
+                 
+
+        controller->SetClips(0, 1, 2, 3);           // Idle, Walking, Running, HappyJump
+        controller->SetSpeeds(60.0f, 110.0f, 180.0f); // 걷기, 달리기, 회전(도/초)
+
+        AddGameObject(player);
+
+		// PlayerCamera
+        // 캐릭터 등 뒤 카메라 (Player 자식)
+        GameObject* playerCamera = new GameObject("PlayerCamera");
+
+        // 월드 좌표로 배치 : 캐릭터(0,-70,0) 뒤 150, 위 70
+        playerCamera->transform.SetWorldPosition({ 0.0f, 0.0f, -150.0f });
+        playerCamera->transform.SetLocalEulerAngles({ 15.0f, 0.0f, 0.0f });   // 살짝 내려다봄
+
+        m_PlayerCamera = playerCamera->AddComponent<CameraComponent>();
+
+        playerCamera->SetParent(player, true);   // 월드 위치 유지하며 자식으로
+        AddGameObject(playerCamera);
+    }
+    else
+    {
+        delete characterModel;
+        OutputDebugStringA("[SakuraScene] Character_Idle.fbx load failed\n");
+    }
+
+    
+
+
+    // =====================================================
+    // Sakura Orbiting SpotLight
+    // =====================================================
+
+    // 공전 중심
     GameObject* spotOrbitCenter =
         new GameObject("SpotOrbitCenter");
 

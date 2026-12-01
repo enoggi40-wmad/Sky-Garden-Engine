@@ -6,6 +6,7 @@
 #include "textureshaderclass.h"
 #include "PhongShaderClass.h"
 #include "SkyMapShaderClass.h"
+#include "SkinnedShaderClass.h"
 
 class ShaderManager
 {
@@ -23,9 +24,11 @@ public:
     TextureShaderClass* GetTextureShader();
     PhongShaderClass* GetPhongShader();
     SkyMapShaderClass* GetSkyMapShader();
+	SkinnedShaderClass* GetSkinnedShader();
 
 private:
     TextureShaderClass* m_TextureShader;
     PhongShaderClass* m_PhongShader;
     SkyMapShaderClass* m_SkyMapShader;
+	SkinnedShaderClass* m_SkinnedShader;
 };

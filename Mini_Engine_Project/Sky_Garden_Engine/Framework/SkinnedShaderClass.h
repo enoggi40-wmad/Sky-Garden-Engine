@@ -2,8 +2,14 @@
 
 // =====================================================
 // SkinnedShaderClass
-// skinnedShader.hlsl 사용 (조명 없는 텍스처 + 본 행렬)
-// TextureShaderClass 구조를 그대로 따라 만든 클래스
+// skinnedShader.hlsl 사용 (본 행렬 + Phong 조명)
+// 조명 버퍼는 PhongShaderClass와 같은 슬롯을 사용
+//
+// VS b0 : MatrixBuffer
+// VS b1 : BoneBuffer
+// VS b2 : CameraBuffer
+// PS b0 : LightBuffer     (Material 조명 속성)
+// PS b1 : LightDataBuffer (Scene 광원)
 // =====================================================
 
 #include <d3d11.h>
@@ -12,6 +18,7 @@
 #include <vector>
 
 #include "SkinnedMeshData.h"
+#include "LightData.h"
 
 using namespace DirectX;
 
@@ -28,6 +35,28 @@ private:
     struct BoneBufferType
     {
         XMMATRIX bones[MAX_SKIN_BONES];
+    };
+
+    // VS b2 : PhongShaderClass::CameraBufferType과 같은 형식
+    struct CameraBufferType
+    {
+        XMFLOAT3 cameraPosition;
+        float padding;
+    };
+
+    // PS b0 : PhongShaderClass::LightBufferType과 같은 형식
+    struct LightBufferType
+    {
+        XMFLOAT4 ambientColor;
+        XMFLOAT4 specularColor;
+
+        float specularPower;
+        float padding[3];
+
+        XMFLOAT4 emissiveColor;
+
+        float emissiveIntensity;
+        float emissivePadding[3];
     };
 
 public:
@@ -48,7 +77,16 @@ public:
         const XMMATRIX& projectionMatrix,
         ID3D11ShaderResourceView* texture,
         const XMFLOAT4X4* boneMatrices,
-        int boneCount
+        int boneCount,
+
+        // Phong 조명
+        const XMFLOAT3& cameraPosition,
+        const XMFLOAT4& ambientColor,
+        const XMFLOAT4& specularColor,
+        float specularPower,
+        const XMFLOAT4& emissiveColor,
+        float emissiveIntensity,
+        const LightData& lightData
     );
 
 private:
@@ -61,5 +99,8 @@ private:
     ID3D11InputLayout* m_Layout = nullptr;
     ID3D11Buffer* m_MatrixBuffer = nullptr;
     ID3D11Buffer* m_BoneBuffer = nullptr;
+    ID3D11Buffer* m_CameraBuffer = nullptr;
+    ID3D11Buffer* m_LightBuffer = nullptr;
+    ID3D11Buffer* m_LightDataBuffer = nullptr;
     ID3D11SamplerState* m_SampleState = nullptr;
 };

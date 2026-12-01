@@ -175,12 +175,16 @@ void SakuraScene::Initialize(ResourceManager* resourceManager)
     {
         Material* characterMaterial = CreateMaterial();
 
+        characterMaterial->SetLightingModel(LightingModel::Phong);
+
         characterMaterial->SetDiffuseTexture(
             resourceManager->LoadTexture(
                 "CharacterTexture",
                 L"./data/Sakura/Character/Character_Maiden_d.dds"
             )
         );
+
+		characterMaterial->SetSpecularColor({ 0.2f, 0.2f, 0.2f, 1.0f });
 
         GameObject* player = new GameObject("Player");
 

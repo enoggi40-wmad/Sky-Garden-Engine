@@ -23,7 +23,7 @@ bool SkinnedShaderClass::InitializeShader(ID3D11Device* device, HWND hwnd, const
     ID3D10Blob* pixelShaderBuffer = nullptr;
 
     // Vertex Shader 컴파일
-    result = D3DCompileFromFile(fileName, NULL, NULL, "SkinnedVertexShader", "vs_5_0",
+    result = D3DCompileFromFile(fileName, NULL, D3D_COMPILE_STANDARD_FILE_INCLUDE, "SkinnedVertexShader", "vs_5_0",
         D3D10_SHADER_ENABLE_STRICTNESS, 0, &vertexShaderBuffer, &errorMessage);
     if (FAILED(result))
     {
@@ -33,7 +33,7 @@ bool SkinnedShaderClass::InitializeShader(ID3D11Device* device, HWND hwnd, const
     }
 
     // Pixel Shader 컴파일
-    result = D3DCompileFromFile(fileName, NULL, NULL, "SkinnedPixelShader", "ps_5_0",
+    result = D3DCompileFromFile(fileName, NULL, D3D_COMPILE_STANDARD_FILE_INCLUDE, "SkinnedPixelShader", "ps_5_0",
         D3D10_SHADER_ENABLE_STRICTNESS, 0, &pixelShaderBuffer, &errorMessage);
     if (FAILED(result))
     {
@@ -83,6 +83,21 @@ bool SkinnedShaderClass::InitializeShader(ID3D11Device* device, HWND hwnd, const
 
     if (FAILED(device->CreateBuffer(&desc, NULL, &m_BoneBuffer))) return false;
 
+    // 카메라 상수 버퍼 (VS b2)
+    desc.ByteWidth = sizeof(CameraBufferType);
+
+    if (FAILED(device->CreateBuffer(&desc, NULL, &m_CameraBuffer))) return false;
+
+    // 머티리얼 조명 상수 버퍼 (PS b0)
+    desc.ByteWidth = sizeof(LightBufferType);
+
+    if (FAILED(device->CreateBuffer(&desc, NULL, &m_LightBuffer))) return false;
+
+    // 씬 광원 상수 버퍼 (PS b1)
+    desc.ByteWidth = sizeof(LightData);
+
+    if (FAILED(device->CreateBuffer(&desc, NULL, &m_LightDataBuffer))) return false;
+
     // 샘플러
     D3D11_SAMPLER_DESC samplerDesc = {};
     samplerDesc.Filter = D3D11_FILTER_MIN_MAG_MIP_LINEAR;
@@ -101,6 +116,9 @@ bool SkinnedShaderClass::InitializeShader(ID3D11Device* device, HWND hwnd, const
 void SkinnedShaderClass::Shutdown()
 {
     if (m_SampleState) { m_SampleState->Release();  m_SampleState = nullptr; }
+    if (m_LightDataBuffer) { m_LightDataBuffer->Release(); m_LightDataBuffer = nullptr; }
+    if (m_LightBuffer) { m_LightBuffer->Release();  m_LightBuffer = nullptr; }
+    if (m_CameraBuffer) { m_CameraBuffer->Release(); m_CameraBuffer = nullptr; }
     if (m_BoneBuffer) { m_BoneBuffer->Release();   m_BoneBuffer = nullptr; }
     if (m_MatrixBuffer) { m_MatrixBuffer->Release(); m_MatrixBuffer = nullptr; }
     if (m_Layout) { m_Layout->Release();       m_Layout = nullptr; }
@@ -118,7 +136,14 @@ bool SkinnedShaderClass::Render(
     const XMMATRIX& projectionMatrix,
     ID3D11ShaderResourceView* texture,
     const XMFLOAT4X4* boneMatrices,
-    int boneCount)
+    int boneCount,
+    const XMFLOAT3& cameraPosition,
+    const XMFLOAT4& ambientColor,
+    const XMFLOAT4& specularColor,
+    float specularPower,
+    const XMFLOAT4& emissiveColor,
+    float emissiveIntensity,
+    const LightData& lightData)
 {
     D3D11_MAPPED_SUBRESOURCE mapped;
 
@@ -149,8 +174,48 @@ bool SkinnedShaderClass::Render(
 
     deviceContext->Unmap(m_BoneBuffer, 0);
 
-    ID3D11Buffer* buffers[2] = { m_MatrixBuffer, m_BoneBuffer };
-    deviceContext->VSSetConstantBuffers(0, 2, buffers);
+    // ---- VS b2 : Camera ----
+    if (FAILED(deviceContext->Map(m_CameraBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &mapped)))
+        return false;
+
+    CameraBufferType* cameraData = (CameraBufferType*)mapped.pData;
+    cameraData->cameraPosition = cameraPosition;
+    cameraData->padding = 0.0f;
+
+    deviceContext->Unmap(m_CameraBuffer, 0);
+
+    ID3D11Buffer* vsBuffers[3] = { m_MatrixBuffer, m_BoneBuffer, m_CameraBuffer };
+    deviceContext->VSSetConstantBuffers(0, 3, vsBuffers);
+
+    // ---- PS b0 : Material 조명 속성 ----
+    if (FAILED(deviceContext->Map(m_LightBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &mapped)))
+        return false;
+
+    LightBufferType* lightBufferData = (LightBufferType*)mapped.pData;
+    lightBufferData->ambientColor = ambientColor;
+    lightBufferData->specularColor = specularColor;
+    lightBufferData->specularPower = specularPower;
+    lightBufferData->padding[0] = 0.0f;
+    lightBufferData->padding[1] = 0.0f;
+    lightBufferData->padding[2] = 0.0f;
+    lightBufferData->emissiveColor = emissiveColor;
+    lightBufferData->emissiveIntensity = emissiveIntensity;
+    lightBufferData->emissivePadding[0] = 0.0f;
+    lightBufferData->emissivePadding[1] = 0.0f;
+    lightBufferData->emissivePadding[2] = 0.0f;
+
+    deviceContext->Unmap(m_LightBuffer, 0);
+
+    // ---- PS b1 : Scene 광원 ----
+    if (FAILED(deviceContext->Map(m_LightDataBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &mapped)))
+        return false;
+
+    *(LightData*)mapped.pData = lightData;
+
+    deviceContext->Unmap(m_LightDataBuffer, 0);
+
+    ID3D11Buffer* psBuffers[2] = { m_LightBuffer, m_LightDataBuffer };
+    deviceContext->PSSetConstantBuffers(0, 2, psBuffers);
 
     // ---- Texture / Shader ----
     deviceContext->PSSetShaderResources(0, 1, &texture);

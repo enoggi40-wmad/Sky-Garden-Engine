@@ -50,6 +50,30 @@ bool SkinnedModelRenderer::Render(const RenderContext& context)
         XMMatrixRotationY(XM_PI) *
         gameObject->transform.GetWorldMatrix();
 
+    // =================================================
+    // 조명 값 (ModelRenderer의 Phong 경로와 같은 값)
+    // Unlit이면 광원 0 + ambient 1 → 텍스처 색 그대로
+    // =================================================
+    static const LightData noLight = {};
+
+    const bool useLighting =
+        (m_Material->GetLightingModel() == LightingModel::Phong);
+
+    const LightData& lightData =
+        useLighting ? context.lightData : noLight;
+
+    XMFLOAT4 ambientColor =
+        useLighting ? context.ambientColor : XMFLOAT4(1.0f, 1.0f, 1.0f, 1.0f);
+
+    XMFLOAT4 specularColor =
+        useLighting ? m_Material->GetSpecularColor() : XMFLOAT4(0.0f, 0.0f, 0.0f, 1.0f);
+
+    float specularPower = m_Material->GetSpecularPower();
+
+    XMFLOAT4 emissiveColor = m_Material->GetEmissiveColor();
+    float emissiveIntensity =
+        useLighting ? m_Material->GetEmissiveIntensity() : 0.0f;
+
     // 정점 / 인덱스 버퍼 바인딩
     m_Model->Render(context.deviceContext);
 
@@ -90,7 +114,16 @@ bool SkinnedModelRenderer::Render(const RenderContext& context)
             context.projectionMatrix,
             texture,
             m_BonePalette.data(),
-            (int)m_BonePalette.size()
+            (int)m_BonePalette.size(),
+
+            // Phong 조명
+            context.cameraPosition,
+            ambientColor,
+            specularColor,
+            specularPower,
+            emissiveColor,
+            emissiveIntensity,
+            lightData
         );
     }
 

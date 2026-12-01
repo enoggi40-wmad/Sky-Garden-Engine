@@ -258,7 +258,7 @@ void MainScene::Initialize(ResourceManager* resourceManager)
 
     Material* billboardMaterial = CreateMaterial();
 
-    billboardMaterial->SetShaderType(ShaderType::Phong);
+    billboardMaterial->SetLightingModel(LightingModel::Phong);
 
     billboardMaterial->SetDiffuseTexture(
         resourceManager->LoadTexture(
@@ -304,7 +304,7 @@ void MainScene::Initialize(ResourceManager* resourceManager)
 
     // GuardianLion Material: 모델과 독립적으로 Texture 선택
     Material* guardianLionMaterial = CreateMaterial();
-    guardianLionMaterial->SetShaderType(ShaderType::Phong);
+    guardianLionMaterial->SetLightingModel(LightingModel::Phong);
     guardianLionMaterial->SetDiffuseTexture(
         resourceManager->LoadTexture(
             "GuardianLionTexture",
@@ -354,7 +354,7 @@ void MainScene::Initialize(ResourceManager* resourceManager)
 
     // SakuraTree Material: 모델과 독립적으로 Texture 선택
     Material* sakuraTreeMaterial = CreateMaterial();
-    sakuraTreeMaterial->SetShaderType(ShaderType::Phong);
+    sakuraTreeMaterial->SetLightingModel(LightingModel::Phong);
     sakuraTreeMaterial->SetDiffuseTexture(
         resourceManager->LoadTexture(
             "SakuraTreeTexture",
@@ -400,7 +400,7 @@ void MainScene::Initialize(ResourceManager* resourceManager)
     }
     // FloatingAlter Material: 모델과 독립적으로 Texture 선택
     Material* floatingAlterMaterial = CreateMaterial();
-    floatingAlterMaterial->SetShaderType(ShaderType::Phong);
+    floatingAlterMaterial->SetLightingModel(LightingModel::Phong);
     floatingAlterMaterial->SetDiffuseTexture(
         resourceManager->LoadTexture(
             "FloatingAlterTexture",
@@ -442,7 +442,7 @@ void MainScene::Initialize(ResourceManager* resourceManager)
 
     // GoldenSpire Material: 모델과 독립적으로 Texture 선택
     Material* goldenSpireMaterial = CreateMaterial();
-    goldenSpireMaterial->SetShaderType(ShaderType::Phong);
+    goldenSpireMaterial->SetLightingModel(LightingModel::Phong);
     goldenSpireMaterial->SetDiffuseTexture(
         resourceManager->LoadTexture(
             "GoldenSpireTexture",
@@ -516,7 +516,7 @@ void MainScene::Initialize(ResourceManager* resourceManager)
     }
 
     Material* circleStoneMaterial = CreateMaterial();
-    circleStoneMaterial->SetShaderType(ShaderType::Phong);
+    circleStoneMaterial->SetLightingModel(LightingModel::Phong);
 
     circleStoneMaterial->SetDiffuseTexture(
         resourceManager->LoadTexture(
@@ -590,7 +590,7 @@ void MainScene::Initialize(ResourceManager* resourceManager)
         );
 
     Material* material1 = CreateMaterial();
-    material1->SetShaderType(ShaderType::Phong);
+    material1->SetLightingModel(LightingModel::Phong);
     material1->SetDiffuseTexture(texture1);
     material1->SetSpecularPower(8.0f);
     material1->SetEmissiveColor({
@@ -600,7 +600,7 @@ void MainScene::Initialize(ResourceManager* resourceManager)
     material1->SetEmissiveIntensity(0.8f);
 
     Material* material2 = CreateMaterial();
-    material2->SetShaderType(ShaderType::Phong);
+    material2->SetLightingModel(LightingModel::Phong);
     material2->SetDiffuseTexture(texture2);
 
 
@@ -682,7 +682,7 @@ void MainScene::Initialize(ResourceManager* resourceManager)
     }
     // 4개의 CrystalPrism2가 하나의 Material 공유
     Material* crystalPrism2Material = CreateMaterial();
-    crystalPrism2Material->SetShaderType(ShaderType::Phong);
+    crystalPrism2Material->SetLightingModel(LightingModel::Phong);
     crystalPrism2Material->SetDiffuseTexture(
         resourceManager->LoadTexture(
             "CrystalPrism2Texture",
@@ -771,7 +771,7 @@ void MainScene::Initialize(ResourceManager* resourceManager)
 
     // 4개의 Lantern이 하나의 Material 공유
     Material* lanternMaterial = CreateMaterial();
-    lanternMaterial->SetShaderType(ShaderType::Phong);
+    lanternMaterial->SetLightingModel(LightingModel::Phong);
     lanternMaterial->SetDiffuseTexture(
         resourceManager->LoadTexture(
             "LanternTexture",

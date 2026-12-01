@@ -352,7 +352,7 @@
     <ClInclude Include="PerformanceMonitor.h">
       <Filter>헤더 파일</Filter>
     </ClInclude>
-    <ClInclude Include="ShaderType.h">
+    <ClInclude Include="LightingModel.h">
       <Filter>Shaders_헤더 파일</Filter>
     </ClInclude>
     <ClInclude Include="Material.h">

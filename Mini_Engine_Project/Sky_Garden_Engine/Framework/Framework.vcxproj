@@ -247,7 +247,7 @@
     <ClInclude Include="Scene.h" />
     <ClInclude Include="SceneManager.h" />
     <ClInclude Include="ShaderManager.h" />
-    <ClInclude Include="ShaderType.h" />
+    <ClInclude Include="LightingModel.h" />
     <ClInclude Include="SkinnedAnimation.h" />
     <ClInclude Include="SkinnedFbxLoader.h" />
     <ClInclude Include="SkinnedMeshData.h" />

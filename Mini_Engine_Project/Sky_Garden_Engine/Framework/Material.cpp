@@ -3,20 +3,20 @@
 using namespace DirectX;
 
 Material::Material()
-    : m_ShaderType(ShaderType::Texture),
+    : m_LightingModel(LightingModel::Unlit),
     m_SpecularColor(1.0f, 1.0f, 1.0f, 1.0f),
     m_SpecularPower(32.0f)
 {
 }
 
-void Material::SetShaderType(ShaderType type)
+void Material::SetLightingModel(LightingModel type)
 {
-    m_ShaderType = type;
+    m_LightingModel = type;
 }
 
-ShaderType Material::GetShaderType() const
+LightingModel Material::GetLightingModel() const
 {
-    return m_ShaderType;
+    return m_LightingModel;
 }
 
 void Material::SetSpecularColor(const XMFLOAT4& color)

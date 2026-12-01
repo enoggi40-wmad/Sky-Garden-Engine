@@ -1,6 +1,6 @@
 #pragma once
 
-#include "ShaderType.h"
+#include "LightingModel.h"
 #include <DirectXMath.h>
 
 struct ID3D11ShaderResourceView;
@@ -10,8 +10,8 @@ class Material
 public:
     Material();
 
-    void SetShaderType(ShaderType type);
-    ShaderType GetShaderType() const;
+    void SetLightingModel(LightingModel type);
+    LightingModel GetLightingModel() const;
 
     void SetSpecularColor(const DirectX::XMFLOAT4& color);
     DirectX::XMFLOAT4 GetSpecularColor() const;
@@ -38,7 +38,7 @@ public:
     float GetLightMapIntensity() const;
 
 private:
-    ShaderType m_ShaderType;
+    LightingModel m_LightingModel;
 
     DirectX::XMFLOAT4 m_SpecularColor;
     float m_SpecularPower;

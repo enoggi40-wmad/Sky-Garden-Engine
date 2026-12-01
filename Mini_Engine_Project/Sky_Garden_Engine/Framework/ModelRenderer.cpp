@@ -21,7 +21,7 @@ ModelRenderer::ModelRenderer(
     : Renderer(ownerObject),
     m_Model(model),
     m_Material(material),
-    m_ShaderType(ShaderType::Texture)
+    m_LightingModel(LightingModel::Unlit)
 {
 }
 
@@ -52,26 +52,26 @@ ModelClass* ModelRenderer::GetModel() const
 // Shader Type
 // =====================================================
 
-void ModelRenderer::SetShaderType(ShaderType type)
+void ModelRenderer::SetLightingModel(LightingModel type)
 {
     if (m_Material)
     {
-        m_Material->SetShaderType(type);
+        m_Material->SetLightingModel(type);
     }
     else
     {
-        m_ShaderType = type;
+        m_LightingModel = type;
     }
 }
 
-ShaderType ModelRenderer::GetShaderType() const
+LightingModel ModelRenderer::GetLightingModel() const
 {
     if (m_Material)
     {
-        return m_Material->GetShaderType();
+        return m_Material->GetLightingModel();
     }
 
-    return m_ShaderType;
+    return m_LightingModel;
 }
 
 int ModelRenderer::GetPolygonCount() const
@@ -143,13 +143,13 @@ bool ModelRenderer::Render(
     // Shader Selection
     // =================================================
 
-    ShaderType shaderType = GetShaderType();
+    LightingModel lightingModel = GetLightingModel();
 
     // =================================================
     // Texture Shader (Unlit)
     // =================================================
 
-    if (shaderType == ShaderType::Texture)
+    if (lightingModel == LightingModel::Unlit)
     {
         auto* shader =
             context.shaderManager->GetTextureShader();
@@ -179,7 +179,7 @@ bool ModelRenderer::Render(
     // Emissive
     // =================================================
 
-    else if (shaderType == ShaderType::Phong)
+    else if (lightingModel == LightingModel::Phong)
     {
         auto* shader =
             context.shaderManager->GetPhongShader();

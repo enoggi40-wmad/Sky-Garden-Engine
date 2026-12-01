@@ -133,6 +133,7 @@ void SakuraScene::Initialize(ResourceManager* resourceManager)
 
     m_MainCamera =
         mainCamera->AddComponent<CameraComponent>();
+	mainCamera->AddComponent<FreeCameraController>();
     
 
     SetActiveCamera(m_MainCamera);
@@ -307,7 +308,7 @@ void SakuraScene::Initialize(ResourceManager* resourceManager)
     // Material 持失
     Material* sakuraterraceMaterial = CreateMaterial();
 
-    sakuraterraceMaterial->SetShaderType(ShaderType::Phong);
+    sakuraterraceMaterial->SetLightingModel(LightingModel::Phong);
     sakuraterraceMaterial->SetSpecularColor({ 0.2f, 0.2f, 0.2f, 1.0f });
 
     // =================================================
@@ -405,7 +406,7 @@ void SakuraScene::Initialize(ResourceManager* resourceManager)
 
     Material* sakurastairsMaterial = CreateMaterial();
 
-    sakurastairsMaterial->SetShaderType(ShaderType::Phong);
+    sakurastairsMaterial->SetLightingModel(LightingModel::Phong);
     sakurastairsMaterial->SetSpecularColor({ 0.2f, 0.2f, 0.2f, 1.0f });
 
     sakurastairsMaterial->SetDiffuseTexture(
@@ -458,7 +459,7 @@ void SakuraScene::Initialize(ResourceManager* resourceManager)
 
     Material* sakuraflatrockMaterial = CreateMaterial();
 
-    sakuraflatrockMaterial->SetShaderType(ShaderType::Phong);
+    sakuraflatrockMaterial->SetLightingModel(LightingModel::Phong);
     sakuraflatrockMaterial->SetSpecularColor({ 0.2f, 0.2f, 0.2f, 1.0f });
 
     sakuraflatrockMaterial->SetDiffuseTexture(
@@ -513,7 +514,7 @@ void SakuraScene::Initialize(ResourceManager* resourceManager)
 
     Material* sakuratoriiMaterial = CreateMaterial();
 
-    sakuratoriiMaterial->SetShaderType(ShaderType::Phong);
+    sakuratoriiMaterial->SetLightingModel(LightingModel::Phong);
     sakuratoriiMaterial->SetSpecularColor({ 0.2f, 0.2f, 0.2f, 1.0f });
 
     sakuratoriiMaterial->SetDiffuseTexture(
@@ -566,7 +567,7 @@ void SakuraScene::Initialize(ResourceManager* resourceManager)
 
     Material* sakuraflatrockMaterial2 = CreateMaterial();
 
-    sakuraflatrockMaterial2->SetShaderType(ShaderType::Phong);
+    sakuraflatrockMaterial2->SetLightingModel(LightingModel::Phong);
     sakuraflatrockMaterial2->SetSpecularColor({ 0.2f, 0.2f, 0.2f, 1.0f });
 
     sakuraflatrockMaterial2->SetDiffuseTexture(
@@ -620,7 +621,7 @@ void SakuraScene::Initialize(ResourceManager* resourceManager)
     // Material 持失
     Material* sakurabridgeMaterial = CreateMaterial();
 
-    sakurabridgeMaterial->SetShaderType(ShaderType::Phong);
+    sakurabridgeMaterial->SetLightingModel(LightingModel::Phong);
     sakurabridgeMaterial->SetSpecularColor({ 0.2f, 0.2f, 0.2f, 1.0f });
 
     // Diffuse Texture
@@ -679,7 +680,7 @@ void SakuraScene::Initialize(ResourceManager* resourceManager)
 
     Material* sakurapavilionMaterial = CreateMaterial();
 
-    sakurapavilionMaterial->SetShaderType(ShaderType::Phong);
+    sakurapavilionMaterial->SetLightingModel(LightingModel::Phong);
     sakurapavilionMaterial->SetSpecularColor({ 0.2f, 0.2f, 0.2f, 1.0f });
 
     sakurapavilionMaterial->SetDiffuseTexture(
@@ -733,7 +734,7 @@ void SakuraScene::Initialize(ResourceManager* resourceManager)
 
     Material* sakurashrineMaterial = CreateMaterial();
 
-    sakurashrineMaterial->SetShaderType(ShaderType::Phong);
+    sakurashrineMaterial->SetLightingModel(LightingModel::Phong);
     sakurashrineMaterial->SetSpecularColor({ 0.2f, 0.2f, 0.2f, 1.0f });
 
     sakurashrineMaterial->SetDiffuseTexture(
@@ -786,7 +787,7 @@ void SakuraScene::Initialize(ResourceManager* resourceManager)
 
     Material* sakurastonelanternMaterial = CreateMaterial();
 
-    sakurastonelanternMaterial->SetShaderType(ShaderType::Phong);
+    sakurastonelanternMaterial->SetLightingModel(LightingModel::Phong);
     sakurastonelanternMaterial->SetSpecularColor({ 0.2f, 0.2f, 0.2f, 1.0f });
 
     sakurastonelanternMaterial->SetDiffuseTexture(
@@ -865,7 +866,7 @@ void SakuraScene::Initialize(ResourceManager* resourceManager)
 
     Material* sakurastonelantern2Material = CreateMaterial();
 
-    sakurastonelantern2Material->SetShaderType(ShaderType::Phong);
+    sakurastonelantern2Material->SetLightingModel(LightingModel::Phong);
     sakurastonelantern2Material->SetSpecularColor({ 0.2f, 0.2f, 0.2f, 1.0f });
 
     sakurastonelantern2Material->SetDiffuseTexture(
@@ -944,7 +945,7 @@ void SakuraScene::Initialize(ResourceManager* resourceManager)
 
     Material* sakuratreeMaterial = CreateMaterial();
 
-    sakuratreeMaterial->SetShaderType(ShaderType::Phong);
+    sakuratreeMaterial->SetLightingModel(LightingModel::Phong);
     sakuratreeMaterial->SetSpecularColor({ 0.2f, 0.2f, 0.2f, 1.0f });
 
     sakuratreeMaterial->SetDiffuseTexture(
@@ -997,7 +998,7 @@ void SakuraScene::Initialize(ResourceManager* resourceManager)
 
     Material* sakuralanternMaterial = CreateMaterial();
 
-    sakuralanternMaterial->SetShaderType(ShaderType::Phong);
+    sakuralanternMaterial->SetLightingModel(LightingModel::Phong);
     sakuralanternMaterial->SetSpecularColor({ 0.2f, 0.2f, 0.2f, 1.0f });
 
     sakuralanternMaterial->SetDiffuseTexture(
@@ -1076,7 +1077,7 @@ void SakuraScene::Initialize(ResourceManager* resourceManager)
 
     Material* sakuraislandMaterial = CreateMaterial();
 
-    sakuraislandMaterial->SetShaderType(ShaderType::Phong);
+    sakuraislandMaterial->SetLightingModel(LightingModel::Phong);
     sakuraislandMaterial->SetSpecularColor({ 0.2f, 0.2f, 0.2f, 1.0f });
 
     sakuraislandMaterial->SetDiffuseTexture(

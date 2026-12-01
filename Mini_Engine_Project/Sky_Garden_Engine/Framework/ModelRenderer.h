@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Renderer.h"
-#include "ShaderType.h"
+#include "LightingModel.h"
 #include <DirectXMath.h>
 
 using namespace DirectX;
@@ -33,8 +33,8 @@ public:
 
     bool Render(const RenderContext& context) override;
 
-    void SetShaderType(ShaderType type);
-    ShaderType GetShaderType() const;
+    void SetLightingModel(LightingModel type);
+    LightingModel GetLightingModel() const;
     int GetPolygonCount() const override;
 
 private:
@@ -42,5 +42,5 @@ private:
     Material* m_Material;
 
     // 기존 코드 호환을 위해 임시 유지
-    ShaderType m_ShaderType;
+    LightingModel m_LightingModel;
 };

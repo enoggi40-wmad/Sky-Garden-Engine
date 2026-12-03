@@ -57,6 +57,12 @@
     <Filter Include="Lights_소스 파일">
       <UniqueIdentifier>{57a698be-d5c8-4e21-a8c9-98d1ba0ae12c}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Colliders_소스 파일">
+      <UniqueIdentifier>{84de8e24-3f5c-46b4-a01e-f63d491ef2a8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Colliders_헤더 파일">
+      <UniqueIdentifier>{df8a27ff-13d5-4cb7-a707-868174c83cf6}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="inputclass.cpp">
@@ -230,8 +236,17 @@
     <ClCompile Include="PlayerController.cpp">
       <Filter>Components_소스 파일</Filter>
     </ClCompile>
+    <ClCompile Include="Physics.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
     <ClCompile Include="Animator.cpp">
-      <Filter>Components_소스 파일</Filter>
+      <Filter>InnerComponents_소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="CharacterController.cpp">
+      <Filter>InnerComponents_소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="MeshCollider.cpp">
+      <Filter>Colliders_소스 파일</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -427,11 +442,26 @@
     <ClInclude Include="PlayerController.h">
       <Filter>Components_헤더 파일</Filter>
     </ClInclude>
-    <ClInclude Include="Animator.h">
-      <Filter>Components_헤더 파일</Filter>
-    </ClInclude>
     <ClInclude Include="RenderSettings.h">
       <Filter>Renderers_헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="Collider.h">
+      <Filter>Colliders_헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="CollisionMath.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="Physics.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="Animator.h">
+      <Filter>InnerComponents_헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="CharacterController.h">
+      <Filter>InnerComponents_헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="MeshCollider.h">
+      <Filter>Colliders_헤더 파일</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

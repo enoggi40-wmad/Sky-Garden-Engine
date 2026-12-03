@@ -17,6 +17,8 @@
 #include <memory>
 
 #include "Light.h"
+#include "Physics.h"
+#include "Collider.h"
 
 //
 Scene::Scene()
@@ -26,6 +28,8 @@ Scene::Scene()
     m_RendererManager = new RendererManager;
 
     m_LightManager = new LightManager;
+
+    m_Physics = new Physics;
 }
 
 Scene::~Scene()
@@ -47,6 +51,9 @@ Scene::~Scene()
 
     delete m_LightManager;
     m_LightManager = nullptr;
+
+    delete m_Physics;
+    m_Physics = nullptr;
 }
 
 
@@ -88,6 +95,14 @@ void Scene::OnComponentAdded(Component* component)
     {
         m_LightManager->RegisterLight(light);
     }
+
+    // Collider (GroundCollider µî) µî·Ï
+    Collider* collider = dynamic_cast<Collider*>(component);
+
+    if (collider)
+    {
+        m_Physics->RegisterCollider(collider);
+    }
 }
 
 
@@ -98,6 +113,13 @@ void Scene::OnComponentRemoved(Component* component)
     if (light)
     {
         m_LightManager->UnregisterLight(light);
+    }
+
+    Collider* collider = dynamic_cast<Collider*>(component);
+
+    if (collider)
+    {
+        m_Physics->UnregisterCollider(collider);
     }
 }
 

@@ -48,7 +48,7 @@ void SceneManager::Update(float deltaTime)
     {
         if (m_CurrentSceneType == SceneType::Title)
         {
-            LoadScene(SceneType::Main);
+            LoadScene(SceneType::Sakura);
         }
     }
 
@@ -81,9 +81,9 @@ bool SceneManager::Initialize(
 {
     m_ResourceManager = resourceManager;
 	
-    //LoadScene(SceneType::Title);
+    LoadScene(SceneType::Title);
     //LoadScene(SceneType::Main);
-    LoadScene(SceneType::Sakura);
+    //LoadScene(SceneType::Sakura);
 
     return true;
 }

@@ -31,11 +31,29 @@ void TitleScene::Initialize(
         return;
     }
 
+    BitmapClass* sakuraTitleBitmap =
+        resourceManager->GetBitmap("Sakura_Title");
+
+	if (!sakuraTitleBitmap)
+        {
+        MessageBox(
+            NULL,
+            L"Sakura_Title Bitmap is null",
+            L"Error",
+            MB_OK
+        );
+        return;
+	}
+
     GameObject* titleUI =
         new GameObject("TitleUI");
 
-    titleUI->AddComponent<UIRenderer>(
+    /*titleUI->AddComponent<UIRenderer>(
         titleBitmap
+    );*/
+
+    titleUI->AddComponent<UIRenderer>(
+        sakuraTitleBitmap
     );
 
     AddGameObject(titleUI);

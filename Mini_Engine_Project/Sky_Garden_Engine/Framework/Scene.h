@@ -21,7 +21,7 @@ struct ID3D11Device;
 
 class CameraComponent;
 class D3DClass;
-
+class Physics;
 
 class Scene
 {
@@ -57,6 +57,11 @@ public:
         return m_LightManager;
     }
 
+    Physics* GetPhysics() const
+    {
+        return m_Physics;
+    }
+
     int GetObjectCount() const;
     int GetPolygonCount() const;
 
@@ -81,6 +86,9 @@ private:
     std::vector<std::unique_ptr<Material>> m_Materials;
 
     LightManager* m_LightManager = nullptr;
+
+    // Scene이 소유 : Collider 목록 + Raycast
+    Physics* m_Physics = nullptr;
 
     void OnComponentAdded(Component* component);
     void OnComponentRemoved(Component* component);

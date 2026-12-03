@@ -15,6 +15,7 @@
 #include <Windows.h>
 #include <cmath>
 #include <string>
+#include <cstdio>
 #include "Material.h"
 #include "DirectionalLight.h"
 #include "PointLight.h"
@@ -24,6 +25,9 @@
 #include "SkinnedModelClass.h"
 #include "SkinnedModelRenderer.h"
 #include "Animator.h"
+
+#include "MeshCollider.h"
+#include "CharacterController.h"
 
 SakuraScene::SakuraScene()
 {
@@ -49,8 +53,8 @@ void SakuraScene::Update(float deltaTime)
     {
         SetActiveCamera(m_CutsceneCamera);
     }
-    
-	// 3번 키 : PlayerCamera
+
+    // 3번 키 : PlayerCamera
     if ((GetAsyncKeyState('3') & 0x8000) && m_PlayerCamera)
     {
         SetActiveCamera(m_PlayerCamera);
@@ -133,35 +137,35 @@ void SakuraScene::Initialize(ResourceManager* resourceManager)
 
     m_MainCamera =
         mainCamera->AddComponent<CameraComponent>();
-	mainCamera->AddComponent<FreeCameraController>();
-    
+    mainCamera->AddComponent<FreeCameraController>();
+
 
     SetActiveCamera(m_MainCamera);
 
     AddGameObject(mainCamera);
 
     // =====================================================
-	// CutScene Camera
+    // CutScene Camera
     // =====================================================
-	GameObject* cutsceneCamera = new GameObject("CutsceneCamera");
+    GameObject* cutsceneCamera = new GameObject("CutsceneCamera");
 
     cutsceneCamera->transform.SetWorldPosition({
         -900.0f,
         600.0f,
         -400.0f
-		});
+        });
 
     cutsceneCamera->transform.SetLocalEulerAngles({
         30.0f, 47.0f, 0.0f
-		});
+        });
 
     m_CutsceneCamera =
-		cutsceneCamera->AddComponent<CameraComponent>();
-	cutsceneCamera->AddComponent<FreeCameraController>();
+        cutsceneCamera->AddComponent<CameraComponent>();
+    cutsceneCamera->AddComponent<FreeCameraController>();
 
-	AddGameObject(cutsceneCamera);
+    AddGameObject(cutsceneCamera);
 
-    
+
 
     // =====================================================
     // Player Character
@@ -184,13 +188,13 @@ void SakuraScene::Initialize(ResourceManager* resourceManager)
             )
         );
 
-		characterMaterial->SetSpecularColor({ 0.2f, 0.2f, 0.2f, 1.0f });
+        characterMaterial->SetSpecularColor({ 0.2f, 0.2f, 0.2f, 1.0f });
 
         GameObject* player = new GameObject("Player");
 
-        player->transform.SetWorldPosition({ 0.0f, -70.0f, 0.0f });
+        player->transform.SetWorldPosition({ 0.0f, 0.0f, 0.0f });   // 위에서 떨어져서 바닥에 착지 (기존 -70)
         player->transform.SetWorldScale({ 30.0f, 30.0f, 30.0f });
-		player->transform.SetLocalEulerAngles({ 0.0f, 0.0f, 0.0f });
+        player->transform.SetLocalEulerAngles({ 0.0f, 0.0f, 0.0f });
 
         // AddGameObject 전에 붙여야 RendererManager에 등록됨
         player->AddComponent<SkinnedModelRenderer>(
@@ -213,19 +217,28 @@ void SakuraScene::Initialize(ResourceManager* resourceManager)
 
         PlayerController* controller =
             player->AddComponent<PlayerController>(nullptr);
-                 
+
 
         controller->SetClips(0, 1, 2, 3);           // Idle, Walking, Running, HappyJump
         controller->SetSpeeds(60.0f, 110.0f, 180.0f); // 걷기, 달리기, 회전(도/초)
 
+        // 중력 + 바닥 처리 (Scene이 소유한 Physics에 질의)
+        CharacterController* characterController =
+            player->AddComponent<CharacterController>(GetPhysics());
+
+        characterController->SetStepOffset(12.5f);    // 이보다 낮은 턱은 올라감
+        characterController->SetSnapDistance(1.0f);  // 계단 내려갈 때 바닥에 붙는 거리
+        characterController->SetFootOffset(0.0f);     // 모델 원점이 발이면 0
+        characterController->SetObstacleCheckHeight(50.0f); // 이 높이까지의 물체에 막힘
+
         AddGameObject(player);
 
-		// PlayerCamera
+        // PlayerCamera
         // 캐릭터 등 뒤 카메라 (Player 자식)
         GameObject* playerCamera = new GameObject("PlayerCamera");
 
         // 월드 좌표로 배치 : 캐릭터(0,-70,0) 뒤 150, 위 70
-        playerCamera->transform.SetWorldPosition({ 0.0f, 0.0f, -150.0f });
+        playerCamera->transform.SetWorldPosition({ 0.0f, 70.0f, -150.0f });
         playerCamera->transform.SetLocalEulerAngles({ 15.0f, 0.0f, 0.0f });   // 살짝 내려다봄
 
         m_PlayerCamera = playerCamera->AddComponent<CameraComponent>();
@@ -239,7 +252,7 @@ void SakuraScene::Initialize(ResourceManager* resourceManager)
         OutputDebugStringA("[SakuraScene] Character_Idle.fbx load failed\n");
     }
 
-    
+
 
 
     // =====================================================
@@ -292,7 +305,7 @@ void SakuraScene::Initialize(ResourceManager* resourceManager)
     orbitSpotObject->AddComponent<Orbiter>(
         &spotOrbitCenter->transform,
         100.0f,  // 공전 반지름
-        0.3f,    // 공전 속도
+        0.1f,    // 공전 속도
         0.0f     // 시작 각도
     );
 
@@ -392,6 +405,11 @@ void SakuraScene::Initialize(ResourceManager* resourceManager)
         sakuraterraceMaterial
     );
 
+    // Collider : 모델 삼각형 그대로 (넓어서 Grid를 더 촘촘하게)
+    // Transform 설정 뒤에 붙여야 그 위치/회전/스케일로 삼각형이 만들어짐
+    MeshCollider* terraceCollider =
+        sakuraterrace->AddComponent<MeshCollider>(sakuraterraceModel, 64);
+
     // Scene 등록
     AddGameObject(sakuraterrace);
 
@@ -447,6 +465,10 @@ void SakuraScene::Initialize(ResourceManager* resourceManager)
         sakurastairsMaterial
     );
 
+    // Collider : 계단 한 칸씩 밟고 올라감
+    MeshCollider* stairsCollider =
+        sakurastairs->AddComponent<MeshCollider>(sakurastairsModel, 32);
+
     AddGameObject(sakurastairs);
 
     // =====================================================
@@ -499,6 +521,9 @@ void SakuraScene::Initialize(ResourceManager* resourceManager)
         sakuraflatrockModel,
         sakuraflatrockMaterial
     );
+
+    // Collider
+    sakuraflatrock->AddComponent<MeshCollider>(sakuraflatrockModel, 32);
 
     AddGameObject(sakuraflatrock);
 
@@ -555,6 +580,9 @@ void SakuraScene::Initialize(ResourceManager* resourceManager)
         sakuratoriiMaterial
     );
 
+    // Collider
+    sakuratorii->AddComponent<MeshCollider>(sakuratoriiModel, 32);
+
     AddGameObject(sakuratorii);
 
     // =====================================================
@@ -607,6 +635,9 @@ void SakuraScene::Initialize(ResourceManager* resourceManager)
         sakuraflatrockModel2,
         sakuraflatrockMaterial2
     );
+
+    // Collider
+    sakuraflatrock2->AddComponent<MeshCollider>(sakuraflatrockModel2, 32);
 
     AddGameObject(sakuraflatrock2);
 
@@ -667,6 +698,21 @@ void SakuraScene::Initialize(ResourceManager* resourceManager)
         sakurabridgeMaterial
     );
 
+    // Collider
+    MeshCollider* bridgeCollider =
+        sakurabridge->AddComponent<MeshCollider>(sakurabridgeModel, 32);
+
+    // 디버그 : 출력 창에서 삼각형 수 확인 (0이면 모델/getter 문제)
+    {
+        char msg[256];
+        sprintf_s(msg,
+            "[MeshCollider] Terrace %d, Stairs %d, Bridge %d triangles\n",
+            terraceCollider->GetTriangleCount(),
+            stairsCollider->GetTriangleCount(),
+            bridgeCollider->GetTriangleCount());
+        OutputDebugStringA(msg);
+    }
+
     // Scene 등록
     AddGameObject(sakurabridge);
 
@@ -720,6 +766,9 @@ void SakuraScene::Initialize(ResourceManager* resourceManager)
         sakurapavilionModel,
         sakurapavilionMaterial
     );
+
+    // Collider
+    sakurapavilion->AddComponent<MeshCollider>(sakurapavilionModel, 32);
 
     AddGameObject(sakurapavilion);
 
@@ -775,6 +824,9 @@ void SakuraScene::Initialize(ResourceManager* resourceManager)
         sakurashrineMaterial
     );
 
+    // Collider
+    sakurashrine->AddComponent<MeshCollider>(sakurashrineModel, 32);
+
     AddGameObject(sakurashrine);
 
     // =====================================================
@@ -827,6 +879,9 @@ void SakuraScene::Initialize(ResourceManager* resourceManager)
         sakurastonelanternModel,
         sakurastonelanternMaterial
     );
+
+    // Collider
+    sakurastonelantern->AddComponent<MeshCollider>(sakurastonelanternModel, 32);
 
     AddGameObject(sakurastonelantern);
 
@@ -907,6 +962,9 @@ void SakuraScene::Initialize(ResourceManager* resourceManager)
         sakurastonelantern2Material
     );
 
+    // Collider
+    sakurastonelantern2->AddComponent<MeshCollider>(sakurastonelantern2Model, 32);
+
     AddGameObject(sakurastonelantern2);
 
     // Sakura_StoneLantern2 Point Light
@@ -986,6 +1044,9 @@ void SakuraScene::Initialize(ResourceManager* resourceManager)
         sakuratreeMaterial
     );
 
+    // Collider
+    sakuratree->AddComponent<MeshCollider>(sakuratreeModel, 32);
+
     AddGameObject(sakuratree);
 
     // =====================================================
@@ -1038,6 +1099,9 @@ void SakuraScene::Initialize(ResourceManager* resourceManager)
         sakuralanternModel,
         sakuralanternMaterial
     );
+
+    // Collider
+    sakuralantern->AddComponent<MeshCollider>(sakuralanternModel, 32);
 
     AddGameObject(sakuralantern);
 
@@ -1119,8 +1183,8 @@ void SakuraScene::Initialize(ResourceManager* resourceManager)
     );
 
     sakuraisland->AddComponent<Floater>(
-        100.0f,
-        0.3f,
+        20.0f,
+        0.5f,
         1.0f
     );
 
@@ -1136,7 +1200,7 @@ void SakuraScene::Initialize(ResourceManager* resourceManager)
     // 부유섬의 자식으로 설정
     sakuraislandLightObject->SetParent(sakuraisland);
 
-	// 광원 위치 (Local Position) - 부유섬의 중심에서 약간 위쪽으로 조절
+    // 광원 위치 (Local Position) - 부유섬의 중심에서 약간 위쪽으로 조절
     sakuraislandLightObject->transform.SetLocalPosition({
         0.0f, -0.23f, -0.2f
         });

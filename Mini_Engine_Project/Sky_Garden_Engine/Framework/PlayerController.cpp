@@ -3,6 +3,7 @@
 #include "GameObject.h"
 #include "Animator.h"
 #include "DirectInputClass.h"
+#include "CharacterController.h"
 
 #include <Windows.h>
 #include <cmath>
@@ -83,8 +84,12 @@ void PlayerController::Update(float deltaTime)
     }
 
     // -------------------------------------------------
-    // 3. W / S : 바라보는 방향(Forward = 얼굴)으로 앞뒤 이동
+    // 3. W / S : 바라보는 방향(Forward = 얼굴)으로 앞뒤 이동량 계산
+    //    입력이 없어도 (0, 0, 0)으로 매 프레임 Move를 불러야
+    //    중력과 바닥 처리가 계속 된다
     // -------------------------------------------------
+    XMFLOAT3 movement = { 0.0f, 0.0f, 0.0f };
+
     if (inputZ != 0.0f)
     {
         XMFLOAT3 f = transform.Forward();
@@ -92,13 +97,29 @@ void PlayerController::Update(float deltaTime)
 
         float speed = isRunning ? m_RunSpeed : m_WalkSpeed;
 
-        XMFLOAT3 movement;
         XMStoreFloat3(&movement, forward * inputZ * speed * deltaTime);
+    }
+
+    // -------------------------------------------------
+    // 4. 실제 이동
+    //    CharacterController가 있으면 : 중력 + 바닥 처리
+    //    없으면                       : 기존처럼 그냥 이동 (중력 없음)
+    // -------------------------------------------------
+    CharacterController* controller =
+        gameObject->GetComponent<CharacterController>();
+
+    if (controller)
+    {
+        controller->ApplyGravity(deltaTime);      // 1. 중력 (속도만)
+        controller->Move(movement, deltaTime);    // 2. 이동 + 바닥
+    }
+    else if (inputZ != 0.0f)
+    {
         transform.TranslateWorld(movement);
     }
 
     // -------------------------------------------------
-    // 4. 클립
+    // 5. 클립
     // -------------------------------------------------
     if (!animator)
         return;

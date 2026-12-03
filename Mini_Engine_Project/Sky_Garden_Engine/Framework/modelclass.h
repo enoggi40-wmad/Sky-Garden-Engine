@@ -78,6 +78,9 @@ public:
 	// 노멀맵을 셰이더에 전달할 때 사용
 	ID3D11ShaderResourceView* GetNormalMap();
 	
+	// 충돌용 : 정점 배열 읽기 (인덱스 없이 정점 3개 = 삼각형 1개)
+	const ModelVertexData* GetVertices() const { return m_model; }
+	int GetVertexCount() const { return m_vertexCount; }
 
 
 private:

@@ -146,6 +146,7 @@
     <ClCompile Include="BillboardRenderer.cpp" />
     <ClCompile Include="bitmapclass.cpp" />
     <ClCompile Include="CameraComponent.cpp" />
+    <ClCompile Include="CharacterController.cpp" />
     <ClCompile Include="Component.cpp" />
     <ClCompile Include="cpuclass.cpp" />
     <ClCompile Include="d3dclass.cpp" />
@@ -167,12 +168,14 @@
     <ClCompile Include="main.cpp" />
     <ClCompile Include="MainScene.cpp" />
     <ClCompile Include="Material.cpp" />
+    <ClCompile Include="MeshCollider.cpp" />
     <ClCompile Include="modelclass.cpp" />
     <ClCompile Include="ModelRenderer.cpp" />
     <ClCompile Include="ObjLoader.cpp" />
     <ClCompile Include="Orbiter.cpp" />
     <ClCompile Include="PerformanceMonitor.cpp" />
     <ClCompile Include="PhongShaderClass.cpp" />
+    <ClCompile Include="Physics.cpp" />
     <ClCompile Include="PlayerController.cpp" />
     <ClCompile Include="PointLight.cpp" />
     <ClCompile Include="Renderer.cpp" />
@@ -207,6 +210,9 @@
     <ClInclude Include="BillboardRenderer.h" />
     <ClInclude Include="bitmapclass.h" />
     <ClInclude Include="CameraComponent.h" />
+    <ClInclude Include="CharacterController.h" />
+    <ClInclude Include="Collider.h" />
+    <ClInclude Include="CollisionMath.h" />
     <ClInclude Include="Component.h" />
     <ClInclude Include="cpuclass.h" />
     <ClInclude Include="d3dclass.h" />
@@ -229,6 +235,7 @@
     <ClInclude Include="LightManager.h" />
     <ClInclude Include="MainScene.h" />
     <ClInclude Include="Material.h" />
+    <ClInclude Include="MeshCollider.h" />
     <ClInclude Include="modelclass.h" />
     <ClInclude Include="ModelData.h" />
     <ClInclude Include="ModelRenderer.h" />
@@ -236,6 +243,7 @@
     <ClInclude Include="Orbiter.h" />
     <ClInclude Include="PerformanceMonitor.h" />
     <ClInclude Include="PhongShaderClass.h" />
+    <ClInclude Include="Physics.h" />
     <ClInclude Include="PlayerController.h" />
     <ClInclude Include="PointLight.h" />
     <ClInclude Include="RenderContext.h" />

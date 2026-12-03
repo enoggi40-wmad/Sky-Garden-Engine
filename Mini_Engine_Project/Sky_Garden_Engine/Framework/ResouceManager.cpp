@@ -451,6 +451,24 @@ void ResourceManager::Initialize(ID3D11Device* device,
         );
     }
 
+    BitmapClass* sakuraTitle =
+        LoadBitmapResource(
+            "Sakura_Title",
+            L"./data/Sakura/Sakura_Title.dds",
+            800,
+            600
+        );
+
+    if (!sakuraTitle)
+    {
+        MessageBox(
+            NULL,
+            L"Sakura_Title.dds Load Failed",
+            L"Resource Error",
+            MB_OK
+        );
+    }
+
     m_ModelInfos["Ground"] =
     {
         L"./data/Ground.obj",

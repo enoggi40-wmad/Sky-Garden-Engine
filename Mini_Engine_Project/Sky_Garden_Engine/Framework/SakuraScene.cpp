@@ -28,6 +28,7 @@
 
 #include "MeshCollider.h"
 #include "CharacterController.h"
+#include "AudioSource.h"
 
 SakuraScene::SakuraScene()
 {
@@ -1227,6 +1228,23 @@ void SakuraScene::Initialize(ResourceManager* resourceManager)
 
     // Scene 등록
     AddGameObject(sakuraislandLightObject);
+
+    // =====================================================
+    // BGM (과제 3.3 : DirectSound 루프 재생)
+    // =====================================================
+    // 소리 전용 빈 GameObject에 AudioSource Component를 붙인다.
+    // Scene이 바뀌면 GameObject와 함께 지워지면서 BGM도 자동으로 멈춤
+    GameObject* bgmObject = new GameObject("BGM");
+
+    AudioSource* bgm = bgmObject->AddComponent<AudioSource>(
+        L"./data/Sakura/Sakura_BGM.wav"
+    );
+
+    bgm->SetLoop(true);          // 끝나면 처음부터 반복
+    bgm->SetVolume(0.6f);        // 0.0 ~ 1.0
+    bgm->SetPlayOnStart(true);   // 첫 Update에서 자동 재생
+
+    AddGameObject(bgmObject);
 
 
 }

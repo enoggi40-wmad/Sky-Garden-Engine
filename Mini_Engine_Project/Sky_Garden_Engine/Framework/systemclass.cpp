@@ -3,6 +3,7 @@
 ////////////////////////////////////////////////////////////////////////////////
 #include "systemclass.h"
 #include "DirectInputClass.h"  // DirectInput 키보드/마우스 입력
+#include "AudioManager.h"      // DirectSound BGM (과제 3.3)
 
 SystemClass::SystemClass()
 {
@@ -38,6 +39,13 @@ bool SystemClass::Initialize()
     {
         MessageBox(m_hwnd, L"Could not initialize DirectInput.", L"Error", MB_OK);
         return false;
+    }
+
+    // DirectSound 초기화 (윈도우 핸들이 생성된 후 실행)
+    // 실패해도 소리만 안 나고 게임은 계속 실행되도록 false를 반환하지 않음
+    if (!AudioManager::Get().Initialize(m_hwnd))
+    {
+        OutputDebugStringA("[Audio] DirectSound initialize failed. Running without sound.\n");
     }
 
     // Create the input object. This object will be used to handle reading the keyboard input from the user.
@@ -111,6 +119,10 @@ void SystemClass::Shutdown()
         delete m_Graphics;
         m_Graphics = 0;
     }
+
+    // DirectSound 해제
+    // Graphics(SceneManager)가 먼저 정리되어 Scene의 AudioSource 버퍼가 모두 해제된 뒤에 장치를 해제
+    AudioManager::Get().Shutdown();
 
     // Release the input object.
     if (m_Input)

@@ -63,6 +63,12 @@
     <Filter Include="Colliders_헤더 파일">
       <UniqueIdentifier>{df8a27ff-13d5-4cb7-a707-868174c83cf6}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Audios_헤더 파일">
+      <UniqueIdentifier>{2c9e4eda-6d43-42fd-822a-c6e07ae2f9de}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Audios_소스 파일">
+      <UniqueIdentifier>{bf850904-1704-437f-b4b5-723d58632b51}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="inputclass.cpp">
@@ -247,6 +253,15 @@
     </ClCompile>
     <ClCompile Include="MeshCollider.cpp">
       <Filter>Colliders_소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="AudioSource.cpp">
+      <Filter>Audios_소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="AudioManager.cpp">
+      <Filter>Audios_소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="AudioClip.cpp">
+      <Filter>Audios_소스 파일</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -462,6 +477,15 @@
     </ClInclude>
     <ClInclude Include="MeshCollider.h">
       <Filter>Colliders_헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="AudioSource.h">
+      <Filter>Audios_헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="AudioManager.h">
+      <Filter>Audios_헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="AudioClip.h">
+      <Filter>Audios_헤더 파일</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

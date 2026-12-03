@@ -143,6 +143,9 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="Animator.cpp" />
+    <ClCompile Include="AudioClip.cpp" />
+    <ClCompile Include="AudioManager.cpp" />
+    <ClCompile Include="AudioSource.cpp" />
     <ClCompile Include="BillboardRenderer.cpp" />
     <ClCompile Include="bitmapclass.cpp" />
     <ClCompile Include="CameraComponent.cpp" />
@@ -207,6 +210,9 @@
   <ItemGroup>
     <ClInclude Include="AlignedAllocationPolicy.h" />
     <ClInclude Include="Animator.h" />
+    <ClInclude Include="AudioClip.h" />
+    <ClInclude Include="AudioManager.h" />
+    <ClInclude Include="AudioSource.h" />
     <ClInclude Include="BillboardRenderer.h" />
     <ClInclude Include="bitmapclass.h" />
     <ClInclude Include="CameraComponent.h" />

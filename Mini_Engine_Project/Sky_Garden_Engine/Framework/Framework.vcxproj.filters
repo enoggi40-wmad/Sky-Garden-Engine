@@ -224,13 +224,13 @@
     <ClCompile Include="ShaderManager.cpp">
       <Filter>Shaders_소스 파일</Filter>
     </ClCompile>
-    <ClCompile Include="Animator.cpp">
-      <Filter>InnerComponents_소스 파일</Filter>
-    </ClCompile>
     <ClCompile Include="SkinnedAnimation.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
     <ClCompile Include="PlayerController.cpp">
+      <Filter>Components_소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="Animator.cpp">
       <Filter>Components_소스 파일</Filter>
     </ClCompile>
   </ItemGroup>
@@ -421,13 +421,13 @@
     <ClInclude Include="SkinnedModelRenderer.h">
       <Filter>Renderers_헤더 파일</Filter>
     </ClInclude>
-    <ClInclude Include="Animator.h">
-      <Filter>InnerComponents_헤더 파일</Filter>
-    </ClInclude>
     <ClInclude Include="SkinnedAnimation.h">
       <Filter>헤더 파일</Filter>
     </ClInclude>
     <ClInclude Include="PlayerController.h">
+      <Filter>Components_헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="Animator.h">
       <Filter>Components_헤더 파일</Filter>
     </ClInclude>
   </ItemGroup>

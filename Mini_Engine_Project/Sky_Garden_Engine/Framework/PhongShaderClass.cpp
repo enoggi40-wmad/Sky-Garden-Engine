@@ -1,5 +1,6 @@
 
 #include "PhongShaderClass.h"
+#include "RenderSettings.h"
 
 using namespace DirectX;
 using namespace std;
@@ -407,7 +408,11 @@ bool PhongShaderClass::InitializeShader(
 
         !createDynamicBuffer(
             sizeof(TextureOptionBufferType),
-            &m_textureOptionBuffer))
+            &m_textureOptionBuffer) ||
+
+        !createDynamicBuffer(
+            sizeof(LightingToggleBufferType),
+            &m_lightingToggleBuffer))
     {
         ShutdownShader();
         return false;
@@ -422,6 +427,12 @@ bool PhongShaderClass::InitializeShader(
 
 void PhongShaderClass::ShutdownShader()
 {
+    if (m_lightingToggleBuffer)
+    {
+        m_lightingToggleBuffer->Release();
+        m_lightingToggleBuffer = nullptr;
+    }
+
     if (m_textureOptionBuffer)
     {
         m_textureOptionBuffer->Release();
@@ -755,6 +766,39 @@ bool PhongShaderClass::SetShaderParameters(
         2,
         1,
         &m_textureOptionBuffer
+    );
+
+    // ---- PS b3 : Á¶¸í Ç× ON/OFF ----
+    result = deviceContext->Map(
+        m_lightingToggleBuffer,
+        0,
+        D3D11_MAP_WRITE_DISCARD,
+        0,
+        &mappedResource
+    );
+
+    if (FAILED(result))
+        return false;
+
+    LightingToggleBufferType* togglePtr =
+        static_cast<LightingToggleBufferType*>(
+            mappedResource.pData
+            );
+
+    togglePtr->useAmbient = RenderSettings::useAmbient ? 1 : 0;
+    togglePtr->useDiffuse = RenderSettings::useDiffuse ? 1 : 0;
+    togglePtr->useSpecular = RenderSettings::useSpecular ? 1 : 0;
+    togglePtr->padding = 0;
+
+    deviceContext->Unmap(
+        m_lightingToggleBuffer,
+        0
+    );
+
+    deviceContext->PSSetConstantBuffers(
+        3,
+        1,
+        &m_lightingToggleBuffer
     );
 
     return true;

@@ -430,6 +430,9 @@
     <ClInclude Include="Animator.h">
       <Filter>Components_헤더 파일</Filter>
     </ClInclude>
+    <ClInclude Include="RenderSettings.h">
+      <Filter>Renderers_헤더 파일</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="data\textureShader.hlsl">

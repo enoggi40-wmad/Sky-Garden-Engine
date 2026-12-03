@@ -1,5 +1,6 @@
 #include "SkinnedShaderClass.h"
 
+#include "RenderSettings.h"
 #include <fstream>
 
 SkinnedShaderClass::SkinnedShaderClass()
@@ -98,6 +99,11 @@ bool SkinnedShaderClass::InitializeShader(ID3D11Device* device, HWND hwnd, const
 
     if (FAILED(device->CreateBuffer(&desc, NULL, &m_LightDataBuffer))) return false;
 
+    // 조명 항 ON/OFF 상수 버퍼 (PS b3)
+    desc.ByteWidth = sizeof(LightingToggleBufferType);
+
+    if (FAILED(device->CreateBuffer(&desc, NULL, &m_LightingToggleBuffer))) return false;
+
     // 샘플러
     D3D11_SAMPLER_DESC samplerDesc = {};
     samplerDesc.Filter = D3D11_FILTER_MIN_MAG_MIP_LINEAR;
@@ -118,6 +124,7 @@ void SkinnedShaderClass::Shutdown()
     if (m_SampleState) { m_SampleState->Release();  m_SampleState = nullptr; }
     if (m_LightDataBuffer) { m_LightDataBuffer->Release(); m_LightDataBuffer = nullptr; }
     if (m_LightBuffer) { m_LightBuffer->Release();  m_LightBuffer = nullptr; }
+    if (m_LightingToggleBuffer) { m_LightingToggleBuffer->Release(); m_LightingToggleBuffer = nullptr; }
     if (m_CameraBuffer) { m_CameraBuffer->Release(); m_CameraBuffer = nullptr; }
     if (m_BoneBuffer) { m_BoneBuffer->Release();   m_BoneBuffer = nullptr; }
     if (m_MatrixBuffer) { m_MatrixBuffer->Release(); m_MatrixBuffer = nullptr; }
@@ -216,6 +223,20 @@ bool SkinnedShaderClass::Render(
 
     ID3D11Buffer* psBuffers[2] = { m_LightBuffer, m_LightDataBuffer };
     deviceContext->PSSetConstantBuffers(0, 2, psBuffers);
+
+    // ---- PS b3 : 조명 항 ON/OFF ----
+    if (FAILED(deviceContext->Map(m_LightingToggleBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &mapped)))
+        return false;
+
+    LightingToggleBufferType* toggleData = (LightingToggleBufferType*)mapped.pData;
+    toggleData->useAmbient = RenderSettings::useAmbient ? 1 : 0;
+    toggleData->useDiffuse = RenderSettings::useDiffuse ? 1 : 0;
+    toggleData->useSpecular = RenderSettings::useSpecular ? 1 : 0;
+    toggleData->padding = 0;
+
+    deviceContext->Unmap(m_LightingToggleBuffer, 0);
+
+    deviceContext->PSSetConstantBuffers(3, 1, &m_LightingToggleBuffer);
 
     // ---- Texture / Shader ----
     deviceContext->PSSetShaderResources(0, 1, &texture);

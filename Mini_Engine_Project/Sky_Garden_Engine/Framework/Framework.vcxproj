@@ -241,6 +241,7 @@
     <ClInclude Include="RenderContext.h" />
     <ClInclude Include="Renderer.h" />
     <ClInclude Include="RendererManager.h" />
+    <ClInclude Include="RenderSettings.h" />
     <ClInclude Include="ResourceManager.h" />
     <ClInclude Include="Rotator.h" />
     <ClInclude Include="SakuraScene.h" />

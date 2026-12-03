@@ -232,6 +232,29 @@ bool GraphicsClass::Frame(int fps, int cpu)
 
     m_PreviousF4Pressed = f4Pressed;
 
+    // =====================================================
+    // F5 ~ F8: Phong 조명 항목 / 노멀맵 ON/OFF
+    // =====================================================
+
+    // 눌린 순간에만 값을 뒤집는 함수
+    auto toggleOnPress =
+        [](int key, bool& previousPressed, bool& value)
+        {
+            bool pressed = (GetAsyncKeyState(key) & 0x8000) != 0;
+
+            if (pressed && !previousPressed)
+            {
+                value = !value;
+            }
+
+            previousPressed = pressed;
+        };
+
+    toggleOnPress(VK_F5, m_PreviousF5Pressed, RenderSettings::useAmbient);
+    toggleOnPress(VK_F6, m_PreviousF6Pressed, RenderSettings::useDiffuse);
+    toggleOnPress(VK_F7, m_PreviousF7Pressed, RenderSettings::useSpecular);
+    toggleOnPress(VK_F8, m_PreviousF8Pressed, RenderSettings::useNormalMap);
+
 
     // =====================================================
     // Performance Monitor Update

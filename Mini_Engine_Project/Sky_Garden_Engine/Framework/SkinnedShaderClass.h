@@ -59,6 +59,15 @@ private:
         float emissivePadding[3];
     };
 
+    // PS b3 : Ambient / Diffuse / Specular ON/OFF
+    struct LightingToggleBufferType
+    {
+        int useAmbient;
+        int useDiffuse;
+        int useSpecular;
+        int padding;
+    };
+
 public:
     SkinnedShaderClass();
     ~SkinnedShaderClass();
@@ -102,5 +111,8 @@ private:
     ID3D11Buffer* m_CameraBuffer = nullptr;
     ID3D11Buffer* m_LightBuffer = nullptr;
     ID3D11Buffer* m_LightDataBuffer = nullptr;
+
+    ID3D11Buffer* m_LightingToggleBuffer = nullptr;
+
     ID3D11SamplerState* m_SampleState = nullptr;
 };

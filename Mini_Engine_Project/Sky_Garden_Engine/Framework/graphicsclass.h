@@ -14,6 +14,8 @@
 #include "PerformanceMonitor.h"
 #include "textclass.h"
 
+#include "RenderSettings.h"
+
 
 /////////////
 // GLOBALS //
@@ -51,6 +53,11 @@ private:
     bool m_ShowPerformanceMonitor = true;
     bool m_PreviousF4Pressed = false;
     bool m_PreviousF3Pressed = false;
+
+    bool m_PreviousF5Pressed = false;   // Ambient
+    bool m_PreviousF6Pressed = false;   // Diffuse
+    bool m_PreviousF7Pressed = false;   // Specular
+    bool m_PreviousF8Pressed = false;   // Normal Map
 
     float m_PerformanceTextTimer = 0.0f;
 

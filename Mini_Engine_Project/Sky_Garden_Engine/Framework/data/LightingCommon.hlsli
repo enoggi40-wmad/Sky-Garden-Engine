@@ -57,6 +57,16 @@ cbuffer LightDataBuffer : register(b1)
     float2 countPadding;
 };
 
+// PS b3: Phong 항목 ON/OFF (F5 ~ F7)
+// 1 = 켬, 0 = 끔
+cbuffer LightingToggleBuffer : register(b3)
+{
+    int useAmbient;
+    int useDiffuse;
+    int useSpecular;
+    int togglePadding; // 16바이트 맞추기용
+};
+
 // =============================================
 // Lighting Result
 // =============================================
@@ -256,13 +266,17 @@ float4 ComposeLitColor(
     float4 textureColor,
     LightingResult lighting)
 {
+    // 꺼진 항목은 0으로
+    float3 ambient = (useAmbient != 0) ? lighting.ambient : float3(0.0f, 0.0f, 0.0f);
+    float3 diffuse = (useDiffuse != 0) ? lighting.diffuse : float3(0.0f, 0.0f, 0.0f);
+    float3 specular = (useSpecular != 0) ? lighting.specular : float3(0.0f, 0.0f, 0.0f);
+
     float3 emissive =
         emissiveColor.rgb * emissiveIntensity;
 
     float3 finalColor =
-        textureColor.rgb *
-        (lighting.ambient + lighting.diffuse)
-        + lighting.specular
+        textureColor.rgb * (ambient + diffuse)
+        + specular
         + emissive;
 
     return float4(

@@ -7,6 +7,7 @@
 #include "PhongShaderClass.h"
 #include "ShaderManager.h"
 #include "Material.h"
+#include "RenderSettings.h"
 
 using namespace DirectX;
 
@@ -114,8 +115,9 @@ bool ModelRenderer::Render(
     ID3D11ShaderResourceView* alphaMap =
         m_Material->GetAlphaMap();
 
+    // F8 : 노멀맵 OFF면 nullptr을 넘겨서 정점 노멀만 사용
     ID3D11ShaderResourceView* normalMap =
-        m_Material->GetNormalMap();
+        RenderSettings::useNormalMap ? m_Material->GetNormalMap() : nullptr;
 
     ID3D11ShaderResourceView* lightMap =
         m_Material->GetLightMap();

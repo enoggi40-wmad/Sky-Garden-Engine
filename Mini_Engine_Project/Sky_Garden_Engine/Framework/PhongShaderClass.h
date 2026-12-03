@@ -52,6 +52,15 @@ private:
         float lightMapIntensity;
     };
 
+    // PS b3 : Ambient / Diffuse / Specular ON/OFF
+    struct LightingToggleBufferType
+    {
+        int useAmbient;
+        int useDiffuse;
+        int useSpecular;
+        int padding;
+    };
+
 public:
     PhongShaderClass();
 
@@ -147,6 +156,7 @@ private:
     ID3D11Buffer* m_lightDataBuffer = nullptr;
 
     ID3D11Buffer* m_textureOptionBuffer = nullptr;
+    ID3D11Buffer* m_lightingToggleBuffer = nullptr;
 };
 
 #endif

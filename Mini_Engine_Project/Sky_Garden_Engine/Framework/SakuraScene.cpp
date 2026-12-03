@@ -292,7 +292,7 @@ void SakuraScene::Initialize(ResourceManager* resourceManager)
     orbitSpotObject->AddComponent<Orbiter>(
         &spotOrbitCenter->transform,
         100.0f,  // 공전 반지름
-        0.1f,    // 공전 속도
+        0.3f,    // 공전 속도
         0.0f     // 시작 각도
     );
 
@@ -1119,8 +1119,8 @@ void SakuraScene::Initialize(ResourceManager* resourceManager)
     );
 
     sakuraisland->AddComponent<Floater>(
-        20.0f,
-        0.5f,
+        100.0f,
+        0.3f,
         1.0f
     );
 

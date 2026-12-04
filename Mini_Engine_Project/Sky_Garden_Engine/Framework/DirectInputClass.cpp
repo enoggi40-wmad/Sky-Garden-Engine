@@ -81,13 +81,22 @@ void DirectInputClass::Update()
 
 bool DirectInputClass::IsKeyDown(unsigned int key) const
 {
+    if (m_KeyboardBlocked)
+        return false;
+
     return key < 256 && (m_KeyboardState[key] & 0x80) != 0;
 }
 
 bool DirectInputClass::IsMouseButtonDown(unsigned int button) const
 {
+    if (m_MouseBlocked)
+        return false;
+
     return button < 4 && (m_MouseState.rgbButtons[button] & 0x80) != 0;
 }
 
-long DirectInputClass::GetMouseDeltaX() const { return m_MouseState.lX; }
-long DirectInputClass::GetMouseDeltaY() const { return m_MouseState.lY; }
+long DirectInputClass::GetMouseDeltaX() const { return m_MouseBlocked ? 0 : m_MouseState.lX; }
+long DirectInputClass::GetMouseDeltaY() const { return m_MouseBlocked ? 0 : m_MouseState.lY; }
+
+
+

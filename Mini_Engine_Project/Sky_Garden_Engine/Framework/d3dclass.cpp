@@ -341,6 +341,11 @@ bool D3DClass::Initialize(int screenWidth, int screenHeight, bool vsync, HWND hw
 	// Create the viewport.
     m_deviceContext->RSSetViewports(1, &viewport);
 
+	// 백버퍼로 돌아올 때 다시 쓰려고 저장
+	m_viewport = viewport;
+	m_screenNear = screenNear;
+	m_screenDepth = screenDepth;
+
 	// Setup the projection matrix.
 	fieldOfView = (float)XM_PI / 4.0f;
 	screenAspect = (float)screenWidth / (float)screenHeight;
@@ -531,6 +536,20 @@ void D3DClass::EndScene()
 	return;
 }
 
+void D3DClass::SetBackBufferRenderTarget()
+{
+	m_deviceContext->OMSetRenderTargets(1, &m_renderTargetView, m_depthStencilView);
+	m_deviceContext->RSSetViewports(1, &m_viewport);
+}
+
+void D3DClass::SetProjectionSize(int width, int height)
+{
+	float fieldOfView = (float)XM_PI / 4.0f;
+	float screenAspect = (float)width / (float)height;
+
+	m_projectionMatrix = XMMatrixPerspectiveFovLH(fieldOfView, screenAspect, m_screenNear, m_screenDepth);
+	m_orthoMatrix = XMMatrixOrthographicLH((float)width, (float)height, m_screenNear, m_screenDepth);
+}
 
 ID3D11Device* D3DClass::GetDevice()
 {

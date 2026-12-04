@@ -17,6 +17,10 @@ public:
     long GetMouseDeltaX() const;
     long GetMouseDeltaY() const;
 
+    // 에디터 UI가 입력을 쓰는 중이면 게임 쪽에 입력을 안 넘김
+    void SetMouseBlocked(bool blocked) { m_MouseBlocked = blocked; }
+    void SetKeyboardBlocked(bool blocked) { m_KeyboardBlocked = blocked; }
+
 private:
     DirectInputClass() = default;
     ~DirectInputClass();
@@ -28,4 +32,6 @@ private:
     IDirectInputDevice8* m_Mouse = nullptr;
     BYTE m_KeyboardState[256] = {};
     DIMOUSESTATE m_MouseState = {};
+    bool m_MouseBlocked = false;
+    bool m_KeyboardBlocked = false;
 };

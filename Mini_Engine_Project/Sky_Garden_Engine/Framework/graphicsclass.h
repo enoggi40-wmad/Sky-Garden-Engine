@@ -25,12 +25,18 @@ const bool VSYNC_ENABLED = true;
 const float SCREEN_DEPTH = 3000.0f;
 const float SCREEN_NEAR = 0.1f;
 
+const bool EDITOR_ENABLED = true;
+
+// 에디터의 Game 창 해상도 (창 크기와 별개로 게임은 항상 이 크기 기준)
+const int GAME_VIEW_WIDTH = 800;
+const int GAME_VIEW_HEIGHT = 600;
+
 
 ////////////////////////////////////////////////////////////////////////////////
 // Class name: GraphicsClass
 ////////////////////////////////////////////////////////////////////////////////
 class SceneManager;
-
+class EditorUI;
 
 class GraphicsClass
 {
@@ -45,6 +51,8 @@ public:
 
 private:
     bool Render();
+    // 씬 + HUD 그리기. 백버퍼든 RenderTexture든 지금 설정된 곳에 그림
+    bool RenderGame(const XMMATRIX& projectionMatrix, const XMMATRIX& orthoMatrix);
 
     PerformanceMonitor m_PerformanceMonitor;
 
@@ -73,6 +81,9 @@ private:
 
     // Resource Manager
     ResourceManager* m_ResourceManager;
+
+    // Editor UI (ImGui). EDITOR_ENABLED가 false면 nullptr
+    EditorUI* m_EditorUI = nullptr;
 };
 
 #endif

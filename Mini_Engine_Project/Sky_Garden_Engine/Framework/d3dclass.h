@@ -55,6 +55,12 @@ public:
 	void TurnOnAlphaBlending();
 	void TurnOffAlphaBlending();
 
+	// RenderTexture에 그린 뒤 다시 백버퍼로 돌아오기 (뷰포트 포함)
+	void SetBackBufferRenderTarget();
+
+	// 게임 해상도가 창 크기와 다를 때 투영 행렬을 다시 계산
+	void SetProjectionSize(int width, int height);
+
 private:
 	bool m_vsync_enabled;
 	int m_videoCardMemory;
@@ -75,6 +81,11 @@ private:
 
 	ID3D11BlendState* m_alphaEnableBlendingState;
 	ID3D11BlendState* m_alphaDisableBlendingState;
+
+	D3D11_VIEWPORT m_viewport;
+	float m_screenNear;
+	float m_screenDepth;
+
 };
 
 #endif

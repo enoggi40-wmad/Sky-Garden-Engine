@@ -156,6 +156,7 @@
     <ClCompile Include="DDSTextureLoader.cpp" />
     <ClCompile Include="DirectInputClass.cpp" />
     <ClCompile Include="DirectionalLight.cpp" />
+    <ClCompile Include="EditorUI.cpp" />
     <ClCompile Include="FbxLoader.cpp" />
     <ClCompile Include="Floater.cpp" />
     <ClCompile Include="fontclass.cpp" />
@@ -164,6 +165,13 @@
     <ClCompile Include="FreeCameraController.cpp" />
     <ClCompile Include="GameObject.cpp" />
     <ClCompile Include="graphicsclass.cpp" />
+    <ClCompile Include="imgui\imgui.cpp" />
+    <ClCompile Include="imgui\imgui_demo.cpp" />
+    <ClCompile Include="imgui\imgui_draw.cpp" />
+    <ClCompile Include="imgui\imgui_impl_dx11.cpp" />
+    <ClCompile Include="imgui\imgui_impl_win32.cpp" />
+    <ClCompile Include="imgui\imgui_tables.cpp" />
+    <ClCompile Include="imgui\imgui_widgets.cpp" />
     <ClCompile Include="inputclass.cpp" />
     <ClCompile Include="InputController.cpp" />
     <ClCompile Include="InputManager.cpp" />
@@ -183,6 +191,7 @@
     <ClCompile Include="PointLight.cpp" />
     <ClCompile Include="Renderer.cpp" />
     <ClCompile Include="RendererManager.cpp" />
+    <ClCompile Include="RenderTexture.cpp" />
     <ClCompile Include="ResouceManager.cpp" />
     <ClCompile Include="Rotator.cpp" />
     <ClCompile Include="SakuraScene.cpp" />
@@ -225,6 +234,7 @@
     <ClInclude Include="DDSTextureLoader.h" />
     <ClInclude Include="DirectInputClass.h" />
     <ClInclude Include="DirectionalLight.h" />
+    <ClInclude Include="EditorUI.h" />
     <ClInclude Include="FbxLoader.h" />
     <ClInclude Include="Floater.h" />
     <ClInclude Include="fontclass.h" />
@@ -233,6 +243,14 @@
     <ClInclude Include="FreeCameraController.h" />
     <ClInclude Include="GameObject.h" />
     <ClInclude Include="graphicsclass.h" />
+    <ClInclude Include="imgui\imconfig.h" />
+    <ClInclude Include="imgui\imgui.h" />
+    <ClInclude Include="imgui\imgui_impl_dx11.h" />
+    <ClInclude Include="imgui\imgui_impl_win32.h" />
+    <ClInclude Include="imgui\imgui_internal.h" />
+    <ClInclude Include="imgui\imstb_rectpack.h" />
+    <ClInclude Include="imgui\imstb_textedit.h" />
+    <ClInclude Include="imgui\imstb_truetype.h" />
     <ClInclude Include="inputclass.h" />
     <ClInclude Include="InputController.h" />
     <ClInclude Include="InputManager.h" />
@@ -256,6 +274,7 @@
     <ClInclude Include="Renderer.h" />
     <ClInclude Include="RendererManager.h" />
     <ClInclude Include="RenderSettings.h" />
+    <ClInclude Include="RenderTexture.h" />
     <ClInclude Include="ResourceManager.h" />
     <ClInclude Include="Rotator.h" />
     <ClInclude Include="SakuraScene.h" />

@@ -6,6 +6,10 @@
 #include "InputManager.h"
 #include "Transform.h"
 #include "Scene.h"
+#include "EditorUI.h"
+
+#include "RenderTexture.h"
+
 #include <chrono>
 
 
@@ -44,6 +48,11 @@ bool GraphicsClass::Initialize(
 {
     bool result;
 
+    // 게임 해상도: 에디터에서는 창(1600x900)과 별개로 800x600 고정
+    // 에디터가 없으면 창 크기 그대로 (PA3 제출용과 동일)
+    int gameWidth = EDITOR_ENABLED ? GAME_VIEW_WIDTH : screenWidth;
+    int gameHeight = EDITOR_ENABLED ? GAME_VIEW_HEIGHT : screenHeight;
+
     InputManager::SetWindowHandle(hwnd);
 
 
@@ -81,6 +90,12 @@ bool GraphicsClass::Initialize(
         return false;
     }
 
+    // D3D는 창 크기로 만들고(스왑체인), 투영 행렬만 게임 해상도로
+    if (EDITOR_ENABLED)
+    {
+        m_D3D->SetProjectionSize(gameWidth, gameHeight);
+    }
+
 
     // =====================================================
     // Resource Manager
@@ -96,8 +111,8 @@ bool GraphicsClass::Initialize(
 
     m_ResourceManager->Initialize(
         m_D3D->GetDevice(),
-        screenWidth,
-        screenHeight
+        gameWidth,
+        gameHeight
     );
 
 
@@ -151,11 +166,13 @@ bool GraphicsClass::Initialize(
 
     
     m_PerformanceMonitor.Initialize(
-        screenWidth,
-        screenHeight
+        gameWidth,
+        gameHeight
     );
 
-
+	// =====================================================
+	// Text
+	// =====================================================
     m_Text = new TextClass;
 
     if (!m_Text)
@@ -170,14 +187,27 @@ bool GraphicsClass::Initialize(
         m_D3D->GetDevice(),
         m_D3D->GetDeviceContext(),
         hwnd,
-        screenWidth,
-        screenHeight,
+        gameWidth,
+        gameHeight,
         baseViewMatrix))
     {
         return false;
     }
 
+    // =====================================================
+    // Editor UI (ImGui)
+    // =====================================================
 
+    if (EDITOR_ENABLED)
+    {
+        m_EditorUI = new EditorUI;
+
+        if (!m_EditorUI->Initialize(hwnd, m_D3D->GetDevice(), m_D3D->GetDeviceContext(), gameWidth, gameHeight))
+        {
+            MessageBox(hwnd, L"Could not initialize the editor UI.", L"Error", MB_OK);
+            return false;
+        }
+    }
 
 
     return true;
@@ -255,6 +285,11 @@ bool GraphicsClass::Frame(int fps, int cpu)
     toggleOnPress(VK_F7, m_PreviousF7Pressed, RenderSettings::useSpecular);
     toggleOnPress(VK_F8, m_PreviousF8Pressed, RenderSettings::useNormalMap);
 
+    // Editor UI: F1 토글 + 게임 입력 차단 (Scene Update 전에)
+    if (m_EditorUI)
+    {
+        m_EditorUI->Update();
+    }
 
     // =====================================================
     // Performance Monitor Update
@@ -342,39 +377,47 @@ bool GraphicsClass::Render()
     XMMATRIX projectionMatrix;
     XMMATRIX orthoMatrix;
 
+    m_D3D->GetProjectionMatrix(projectionMatrix);
+    m_D3D->GetOrthoMatrix(orthoMatrix);
 
-    // =====================================================
-    // Scene Begin
-    // =====================================================
+    if (m_EditorUI)
+    {
+        ID3D11DeviceContext* context = m_D3D->GetDeviceContext();
 
-    /*m_D3D->BeginScene(
-        0.60f,
-        0.82f,
-        1.0f,
-        1.0f
-    );*/
+        // EditorUI가 소유한 도화지를 빌려서 씀
+        RenderTexture* gameView = m_EditorUI->GetGameViewTexture();
 
-    m_D3D->BeginScene(
-        1.0f,
-        0.0f,
-        1.0f,
-        1.0f
-    );
+        // 1. Game 창 텍스처에 게임 화면 그리기
+        gameView->SetRenderTarget(context);
+        gameView->Clear(context, 1.0f, 0.0f, 1.0f, 1.0f);
+
+        if (!RenderGame(projectionMatrix, orthoMatrix))
+            return false;
+
+        // 2. 백버퍼로 돌아와서 에디터 UI 그리기
+        //    BeginScene은 지우기만 하고 대상을 바꾸지 않아서 먼저 되돌려야 함
+        m_D3D->SetBackBufferRenderTarget();
+        m_D3D->BeginScene(0.1f, 0.1f, 0.1f, 1.0f);
+
+        m_EditorUI->Render();
+    }
+    else
+    {
+        // 에디터 없음 (PA3 제출): 기존처럼 백버퍼에 바로
+        m_D3D->BeginScene(1.0f, 0.0f, 1.0f, 1.0f);
+
+        if (!RenderGame(projectionMatrix, orthoMatrix))
+            return false;
+    }
+
+    m_D3D->EndScene();
+
+    return true;
+}
 
 
-    // =====================================================
-    // Render Matrix
-    // =====================================================
-
-    m_D3D->GetProjectionMatrix(
-        projectionMatrix
-    );
-
-    m_D3D->GetOrthoMatrix(
-        orthoMatrix
-    );
-
-
+bool GraphicsClass::RenderGame(const XMMATRIX& projectionMatrix, const XMMATRIX& orthoMatrix)
+{
     // =====================================================
     // Scene Render
     // =====================================================
@@ -428,21 +471,23 @@ bool GraphicsClass::Render()
             return false;
     }
 
-
-
-    // =====================================================
-    // Scene End
-    // =====================================================
-
-    m_D3D->EndScene();
-
-
     return true;
 }
 
 
 void GraphicsClass::Shutdown()
 {
+	//=====================================================
+	// Editor UI
+	//=====================================================
+
+    if (m_EditorUI)
+    {
+        m_EditorUI->Shutdown();
+        delete m_EditorUI;
+        m_EditorUI = nullptr;
+    }
+
 	// =====================================================
 	// Text
 	// =====================================================

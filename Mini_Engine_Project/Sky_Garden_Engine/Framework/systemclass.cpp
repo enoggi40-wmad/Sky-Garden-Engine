@@ -4,6 +4,7 @@
 #include "systemclass.h"
 #include "DirectInputClass.h"  // DirectInput 키보드/마우스 입력
 #include "AudioManager.h"      // DirectSound BGM (과제 3.3)
+#include "EditorUI.h"
 
 SystemClass::SystemClass()
 {
@@ -230,6 +231,12 @@ bool SystemClass::Frame()
 
 LRESULT CALLBACK SystemClass::MessageHandler(HWND hwnd, UINT umsg, WPARAM wparam, LPARAM lparam)
 {
+    // ImGui에 먼저 메시지 전달 (클릭, 휠, 글자 입력 등)
+    if (EditorUI::HandleWindowMessage(hwnd, umsg, wparam, lparam))
+    {
+        return true;
+    }
+
     switch (umsg)
     {
         // Check if a key has been pressed on the keyboard.
@@ -311,9 +318,10 @@ void SystemClass::InitializeWindows(int& screenWidth, int& screenHeight)
     }
     else
     {
-        // If windowed then set to 800x600 resolution.
-        screenWidth = 800;
-        screenHeight = 600;
+        // 에디터: 패널 놓을 공간이 필요해서 크게
+        // 게임(PA3 제출): 기존 800x600 그대로
+        screenWidth = EDITOR_ENABLED ? 1600 : 800;
+        screenHeight = EDITOR_ENABLED ? 900 : 600;
 
         // Place the window in the middle of the screen.
         posX = (GetSystemMetrics(SM_CXSCREEN) - screenWidth) / 2;

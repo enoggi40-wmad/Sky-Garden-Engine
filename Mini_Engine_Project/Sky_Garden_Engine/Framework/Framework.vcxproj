@@ -156,6 +156,7 @@
     <ClCompile Include="DDSTextureLoader.cpp" />
     <ClCompile Include="DirectInputClass.cpp" />
     <ClCompile Include="DirectionalLight.cpp" />
+    <ClCompile Include="EditorCamera.cpp" />
     <ClCompile Include="EditorUI.cpp" />
     <ClCompile Include="FbxLoader.cpp" />
     <ClCompile Include="Floater.cpp" />
@@ -225,6 +226,7 @@
     <ClInclude Include="BillboardRenderer.h" />
     <ClInclude Include="bitmapclass.h" />
     <ClInclude Include="CameraComponent.h" />
+    <ClInclude Include="CameraData.h" />
     <ClInclude Include="CharacterController.h" />
     <ClInclude Include="Collider.h" />
     <ClInclude Include="CollisionMath.h" />
@@ -234,6 +236,7 @@
     <ClInclude Include="DDSTextureLoader.h" />
     <ClInclude Include="DirectInputClass.h" />
     <ClInclude Include="DirectionalLight.h" />
+    <ClInclude Include="EditorCamera.h" />
     <ClInclude Include="EditorUI.h" />
     <ClInclude Include="FbxLoader.h" />
     <ClInclude Include="Floater.h" />

@@ -7,6 +7,7 @@
 #include "Transform.h"
 #include "Scene.h"
 #include "EditorUI.h"
+#include "EditorCamera.h"
 
 #include "RenderTexture.h"
 
@@ -384,18 +385,26 @@ bool GraphicsClass::Render()
     {
         ID3D11DeviceContext* context = m_D3D->GetDeviceContext();
 
-        // EditorUI가 소유한 도화지를 빌려서 씀
-        RenderTexture* gameView = m_EditorUI->GetGameViewTexture();
+        // 1. Game 창: 게임 카메라로 (탭이 보일 때만)
+        if (m_EditorUI->IsGameViewVisible())
+        {
+            RenderTexture* gameView = m_EditorUI->GetGameViewTexture();
 
-        // 1. Game 창 텍스처에 게임 화면 그리기
-        gameView->SetRenderTarget(context);
-        gameView->Clear(context, 1.0f, 0.0f, 1.0f, 1.0f);
+            gameView->SetRenderTarget(context);
+            gameView->Clear(context, 1.0f, 0.0f, 1.0f, 1.0f);
 
-        if (!RenderGame(projectionMatrix, orthoMatrix))
-            return false;
+            if (!RenderGame(projectionMatrix, orthoMatrix))
+                return false;
+        }
 
-        // 2. 백버퍼로 돌아와서 에디터 UI 그리기
-        //    BeginScene은 지우기만 하고 대상을 바꾸지 않아서 먼저 되돌려야 함
+        // 2. Scene 창: 에디터 카메라로 (탭이 보일 때만)
+        if (m_EditorUI->IsSceneViewVisible())
+        {
+            if (!RenderSceneView(projectionMatrix, orthoMatrix))
+                return false;
+        }
+
+        // 3. 백버퍼로 돌아와서 에디터 UI
         m_D3D->SetBackBufferRenderTarget();
         m_D3D->BeginScene(0.1f, 0.1f, 0.1f, 1.0f);
 
@@ -474,6 +483,42 @@ bool GraphicsClass::RenderGame(const XMMATRIX& projectionMatrix, const XMMATRIX&
     return true;
 }
 
+bool GraphicsClass::RenderSceneView(const XMMATRIX& projectionMatrix, const XMMATRIX& orthoMatrix)
+{
+    ID3D11DeviceContext* context = m_D3D->GetDeviceContext();
+
+    RenderTexture* sceneView = m_EditorUI->GetSceneViewTexture();
+    EditorCamera* editorCamera = m_EditorUI->GetEditorCamera();
+
+    // 처음 한 번, 또는 버튼을 눌렀을 때 에디터 카메라를 게임 카메라 위치로 맞춤
+    Scene* scene = m_SceneManager->GetCurrentScene();
+
+    bool alignRequested = m_EditorUI->ConsumeAlignRequest();
+
+    if (scene && (alignRequested || !editorCamera->HasBeenAligned()))
+    {
+        CameraData gameCamera;
+
+        if (scene->GetActiveCameraData(projectionMatrix, gameCamera))
+        {
+            editorCamera->LookFrom(gameCamera.position, gameCamera.forward);
+        }
+    }
+
+    sceneView->SetRenderTarget(context);
+    sceneView->Clear(context, 0.2f, 0.2f, 0.2f, 1.0f);
+
+    // 투영 행렬은 Scene 창 비율에 맞게 따로 계산
+    float aspect =
+        static_cast<float>(sceneView->GetWidth()) /
+        static_cast<float>(sceneView->GetHeight());
+
+    CameraData camera = editorCamera->GetCameraData(aspect, SCREEN_NEAR, SCREEN_DEPTH);
+
+    // HUD(성능 정보)는 게임 화면 전용이라 Scene 창에는 안 그림
+    return m_SceneManager->RenderWithCamera(
+        m_D3D, context, m_ShaderManager, camera, orthoMatrix);
+}
 
 void GraphicsClass::Shutdown()
 {

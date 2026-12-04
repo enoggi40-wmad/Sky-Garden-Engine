@@ -1,6 +1,7 @@
 #pragma once
 
 #include <DirectXMath.h>
+#include "CameraData.h"
 
 class Scene;
 class ShaderManager;
@@ -34,6 +35,15 @@ public:
 		ShaderManager* shaderManager,
 		DirectX::XMMATRIX projectionMatrix,
 		DirectX::XMMATRIX orthoMatrix
+	);
+
+	// 에디터 카메라처럼 카메라를 밖에서 받아서 그리기
+	bool RenderWithCamera(
+		D3DClass* d3d,
+		ID3D11DeviceContext* deviceContext,
+		ShaderManager* shaderManager,
+		const CameraData& camera,
+		const DirectX::XMMATRIX& orthoMatrix
 	);
 
 	void LoadScene(SceneType type);

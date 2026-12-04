@@ -49,10 +49,19 @@ bool EditorUI::Initialize(HWND hwnd, ID3D11Device* device, ID3D11DeviceContext* 
     if (!ImGui_ImplDX11_Init(device, deviceContext))
         return false;
 
+    m_Device = device;
+    m_DeviceContext = deviceContext;
+
     // Game 창용 도화지 (게임 해상도 고정)
     m_GameView = new RenderTexture;
 
     if (!m_GameView->Initialize(device, gameWidth, gameHeight))
+        return false;
+
+    // Scene 창용 도화지 (일단 같은 크기로 만들고, 창 크기에 맞게 다시 만듦)
+    m_SceneView = new RenderTexture;
+
+    if (!m_SceneView->Initialize(device, gameWidth, gameHeight))
         return false;
 
     m_Initialized = true;
@@ -74,6 +83,13 @@ void EditorUI::Shutdown()
         m_GameView->Shutdown();
         delete m_GameView;
         m_GameView = nullptr;
+    }
+
+    if (m_SceneView)
+    {
+        m_SceneView->Shutdown();
+        delete m_SceneView;
+        m_SceneView = nullptr;
     }
 
     ImGui_ImplDX11_Shutdown();
@@ -115,8 +131,11 @@ void EditorUI::Update()
 
     ImGuiIO& io = ImGui::GetIO();
 
-    DirectInputClass::Get().SetMouseBlocked(m_Visible && io.WantCaptureMouse);
-    DirectInputClass::Get().SetKeyboardBlocked(m_Visible && io.WantCaptureKeyboard);
+    // ImGui가 마우스를 쓰는 중이어도, Game 화면 위라면 게임에 넘김
+    DirectInputClass::Get().SetMouseBlocked(
+        m_Visible && io.WantCaptureMouse && !m_GameViewHovered);
+    DirectInputClass::Get().SetKeyboardBlocked(
+        m_Visible && (io.WantCaptureKeyboard || m_SceneViewControlling));
 }
 
 void EditorUI::Render()
@@ -134,6 +153,7 @@ void EditorUI::Render()
         DrawMainMenuBar();
         DrawDockSpace();
         DrawGameView();
+		DrawSceneView();
         DrawPlaceholderWindows();
 
         if (m_ShowDemoWindow)
@@ -143,7 +163,11 @@ void EditorUI::Render()
     }
     else
     {
-        // F1로 숨긴 상태: 게임 화면만 창 전체에 (비율 유지)
+        // F1로 숨긴 상태: 게임 화면만 창 전체에
+        m_GameViewVisible = true;
+        m_SceneViewVisible = false;
+        m_SceneViewControlling = false;
+
         DrawFullscreenGameView();
     }
 
@@ -175,14 +199,91 @@ void EditorUI::DrawDockSpace()
 
 void EditorUI::DrawGameView()
 {
-    // 여백 없이 꽉 채우기
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
-    ImGui::Begin("Game");
+    m_GameViewVisible = ImGui::Begin("Game");
     ImGui::PopStyleVar();
 
-    DrawTextureFit(m_GameView);
+    if (m_GameViewVisible)
+    {
+        DrawTextureFit(m_GameView);
+
+        m_GameViewHovered = ImGui::IsItemHovered();
+    }
 
     ImGui::End();
+}
+
+void EditorUI::DrawSceneView()
+{
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
+    m_SceneViewVisible = ImGui::Begin("Scene");
+    ImGui::PopStyleVar();
+
+    if (m_SceneViewVisible)
+    {
+        // 툴바
+        if (ImGui::SmallButton("Align to Game Camera"))
+        {
+            m_AlignRequested = true;
+        }
+
+        ImGui::SameLine();
+        ImGui::TextDisabled("RMB drag: look  WASD/QE: move  Shift: fast");
+
+        ImVec2 available = ImGui::GetContentRegionAvail();
+
+        int width = static_cast<int>(available.x);
+        int height = static_cast<int>(available.y);
+
+        if (width > 0 && height > 0)
+        {
+            // Scene 창 크기가 바뀌면 도화지를 그 크기로 다시 만듦
+            if (width != m_SceneView->GetWidth() || height != m_SceneView->GetHeight())
+            {
+                m_SceneView->Initialize(m_Device, width, height);
+
+                // 새로 만든 텍스처는 이번 프레임에 아직 안 그려졌으니 지워둠
+                m_SceneView->Clear(m_DeviceContext, 0.2f, 0.2f, 0.2f, 1.0f);
+            }
+
+            DrawTexture(m_SceneView, available.x, available.y);
+
+            // 이미지 위에서 우클릭하면 카메라 조작 시작
+            if (ImGui::IsItemHovered() && ImGui::IsMouseClicked(ImGuiMouseButton_Right))
+            {
+                m_SceneViewControlling = true;
+            }
+        }
+    }
+
+    // 우클릭을 떼면 조작 끝 (창 밖으로 나가도 누르고 있는 동안은 계속)
+    if (!ImGui::IsMouseDown(ImGuiMouseButton_Right))
+    {
+        m_SceneViewControlling = false;
+    }
+
+    if (m_SceneViewControlling)
+    {
+        m_EditorCamera.Update(ImGui::GetIO().DeltaTime);
+    }
+
+    ImGui::End();
+}
+
+void EditorUI::DrawTexture(RenderTexture* texture, float width, float height)
+{
+    ImDrawList* drawList = ImGui::GetWindowDrawList();
+
+    drawList->AddCallback(SetOpaqueBlendCallback, nullptr);
+    ImGui::Image((ImTextureID)(intptr_t)texture->GetShaderResourceView(), ImVec2(width, height));
+    drawList->AddCallback(ImGui::GetPlatformIO().DrawCallback_ResetRenderState, nullptr);
+}
+
+bool EditorUI::ConsumeAlignRequest()
+{
+    bool requested = m_AlignRequested;
+    m_AlignRequested = false;
+    return requested;
 }
 
 void EditorUI::DrawFullscreenGameView()
@@ -253,10 +354,6 @@ void EditorUI::DrawPlaceholderWindows()
 
     ImGui::Begin("Inspector");
     ImGui::TextDisabled("Step 8");
-    ImGui::End();
-
-    ImGui::Begin("Scene");
-    ImGui::TextDisabled("Step 4");
     ImGui::End();
 }
 

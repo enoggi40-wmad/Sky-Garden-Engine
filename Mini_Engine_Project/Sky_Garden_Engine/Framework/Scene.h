@@ -3,9 +3,10 @@
 #include <vector>
 #include <DirectXMath.h>
 #include <memory>
-#include <vector>
+
 
 #include "LightManager.h"
+#include "CameraData.h"
 
 class Material;
 
@@ -64,6 +65,21 @@ public:
 
     int GetObjectCount() const;
     int GetPolygonCount() const;
+
+    // 카메라를 밖에서 받아서 그리기 (에디터 카메라 등)
+    bool RenderWithCamera(
+        D3DClass* d3d,
+        ID3D11DeviceContext* deviceContext,
+        ShaderManager* shaderManager,
+        const CameraData& camera,
+        const DirectX::XMMATRIX& orthoMatrix
+    );
+
+    // 활성 카메라(CameraComponent)의 정보. 활성 카메라가 없으면 false
+    bool GetActiveCameraData(
+        const DirectX::XMMATRIX& projectionMatrix,
+        CameraData& outCamera
+    ) const;
 
 protected:
     CameraComponent* m_ActiveCamera;

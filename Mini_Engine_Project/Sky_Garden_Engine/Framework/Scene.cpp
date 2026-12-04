@@ -140,6 +140,40 @@ void Scene::Update(float deltaTime)
 }
 
 
+bool Scene::GetActiveCameraData(
+    const XMMATRIX& projectionMatrix,
+    CameraData& outCamera) const
+{
+    // 기본값: 원점에서 +Z를 봄
+    outCamera.viewMatrix = XMMatrixIdentity();
+    outCamera.projectionMatrix = projectionMatrix;
+    outCamera.position = { 0.0f, 0.0f, 0.0f };
+    outCamera.forward = { 0.0f, 0.0f, 1.0f };
+
+    if (!m_ActiveCamera)
+        return false;
+
+    const Transform& transform = m_ActiveCamera->GetTransform();
+
+    XMFLOAT3 cameraPosition = transform.GetWorldPosition();
+    XMFLOAT4 cameraRotation = transform.GetWorldRotation();
+
+    XMVECTOR position = XMLoadFloat3(&cameraPosition);
+    XMVECTOR rotation = XMLoadFloat4(&cameraRotation);
+
+    // 카메라 기본 전방(+Z), 위쪽(+Y)을 회전
+    XMVECTOR forward = XMVector3Rotate(XMVectorSet(0.0f, 0.0f, 1.0f, 0.0f), rotation);
+    XMVECTOR up = XMVector3Rotate(XMVectorSet(0.0f, 1.0f, 0.0f, 0.0f), rotation);
+
+    outCamera.viewMatrix = XMMatrixLookToLH(position, forward, up);
+    outCamera.position = cameraPosition;
+    XMStoreFloat3(&outCamera.forward, forward);
+
+    return true;
+}
+
+
+// 기존 방식: 활성 카메라로 그리기 (Game 창, PA3)
 bool Scene::Render(
     D3DClass* d3d,
     ID3D11DeviceContext* deviceContext,
@@ -147,67 +181,31 @@ bool Scene::Render(
     XMMATRIX projectionMatrix,
     XMMATRIX orthoMatrix)
 {
-    // 기본 카메라 정보
-    XMMATRIX viewMatrix = XMMatrixIdentity();
+    CameraData camera;
+    GetActiveCameraData(projectionMatrix, camera);
 
-    XMFLOAT3 cameraPosition = {
-        0.0f, 0.0f, 0.0f
-    };
+    return RenderWithCamera(d3d, deviceContext, shaderManager, camera, orthoMatrix);
+}
 
-    // 활성 카메라가 존재하는 경우
-    if (m_ActiveCamera)
-    {
-        // 카메라의 Transform 가져오기
-        const Transform& transform =
-            m_ActiveCamera->GetTransform();
 
-        // 카메라 월드 위치
-        cameraPosition =
-            transform.GetWorldPosition();
-
-        // 카메라 월드 회전
-        XMFLOAT4 cameraRotation =
-            transform.GetWorldRotation();
-
-        // DirectX 연산용 변환
-        XMVECTOR position =
-            XMLoadFloat3(&cameraPosition);
-
-        XMVECTOR rotation =
-            XMLoadFloat4(&cameraRotation);
-
-        // 카메라 기본 전방(+Z)
-        XMVECTOR forward = XMVector3Rotate(
-            XMVectorSet(0.0f, 0.0f, 1.0f, 0.0f),
-            rotation
-        );
-
-        // 카메라 기본 위쪽(+Y)
-        XMVECTOR up = XMVector3Rotate(
-            XMVectorSet(0.0f, 1.0f, 0.0f, 0.0f),
-            rotation
-        );
-
-        // 최종 View Matrix 생성
-        viewMatrix = XMMatrixLookToLH(
-            position,
-            forward,
-            up
-        );
-    }
-
-    // RendererManager에 카메라 정보 전달
+// 카메라를 밖에서 받아서 그리기 (Scene 창)
+bool Scene::RenderWithCamera(
+    D3DClass* d3d,
+    ID3D11DeviceContext* deviceContext,
+    ShaderManager* shaderManager,
+    const CameraData& camera,
+    const XMMATRIX& orthoMatrix)
+{
     return m_RendererManager->Render(
         d3d,
         deviceContext,
         shaderManager,
-        viewMatrix,
-        projectionMatrix,
+        camera.viewMatrix,
+        camera.projectionMatrix,
         orthoMatrix,
-        cameraPosition,
-		m_LightManager->GetLightData(),
-		m_AmbientColor
-
+        camera.position,
+        m_LightManager->GetLightData(),
+        m_AmbientColor
     );
 }
 

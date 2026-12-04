@@ -76,6 +76,27 @@ bool SceneManager::Render(
     );
 }
 
+bool SceneManager::RenderWithCamera(
+    D3DClass* d3d,
+    ID3D11DeviceContext* deviceContext,
+    ShaderManager* shaderManager,
+    const CameraData& camera,
+    const DirectX::XMMATRIX& orthoMatrix)
+{
+    if (!m_CurrentScene)
+    {
+        return true;
+    }
+
+    return m_CurrentScene->RenderWithCamera(
+        d3d,
+        deviceContext,
+        shaderManager,
+        camera,
+        orthoMatrix
+    );
+}
+
 bool SceneManager::Initialize(
     ResourceManager* resourceManager)
 {

@@ -53,6 +53,8 @@ private:
     bool Render();
     // 씬 + HUD 그리기. 백버퍼든 RenderTexture든 지금 설정된 곳에 그림
     bool RenderGame(const XMMATRIX& projectionMatrix, const XMMATRIX& orthoMatrix);
+    // 에디터 카메라로 Scene 창 텍스처에 그리기
+    bool RenderSceneView(const XMMATRIX& projectionMatrix, const XMMATRIX& orthoMatrix);
 
     PerformanceMonitor m_PerformanceMonitor;
 

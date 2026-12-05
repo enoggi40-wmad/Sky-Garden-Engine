@@ -53,6 +53,11 @@ public:
 
 	// 에디터가 지금 열린 씬 종류를 확인할 때 사용
 	SceneType GetCurrentSceneType() const { return m_CurrentSceneType; }
+
+
+	// LoadScene 할 때마다 1 증가. 에디터가 "씬이 바뀌었나" 확인할 때 사용
+	// (Scene 주소 비교는 새 씬이 같은 주소에 만들어질 수 있어서 안 됨)
+	unsigned int GetLoadCount() const { return m_LoadCount; }
 	
 
 private:
@@ -62,4 +67,5 @@ private:
 	SceneType m_CurrentSceneType;
 
 	bool m_EnterPressed;
+	unsigned int m_LoadCount = 0;
 };

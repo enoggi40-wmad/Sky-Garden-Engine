@@ -11,6 +11,9 @@
 #include "DirectInputClass.h"
 #include "RenderTexture.h"
 
+#include "Scene.h"
+#include "GameObject.h"
+
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
 // 게임 화면을 그릴 때만 블렌딩을 끄는 콜백
@@ -164,11 +167,16 @@ void EditorUI::Render()
 
     if (m_Visible)
     {
-        // 에디터 모드: 메뉴바 + 도킹 + 각 창
         DrawMainMenuBar();
+
+        // 메뉴바의 Stop / Scene 메뉴가 방금 씬을 바꿨을 수 있으니 여기서 확인
+        // (게임 코드의 씬 전환은 Update에서 이미 일어났음)
+        RefreshSelection();
+
         DrawDockSpace();
         DrawGameView();
-		DrawSceneView();
+        DrawSceneView();
+        DrawHierarchy();
         DrawPlaceholderWindows();
 
         if (m_ShowDemoWindow)
@@ -444,14 +452,214 @@ void EditorUI::DrawTextureFit(RenderTexture* texture)
 
 void EditorUI::DrawPlaceholderWindows()
 {
-    ImGui::Begin("Hierarchy");
-    ImGui::TextDisabled("Step 7");
-    ImGui::End();
-
     ImGui::Begin("Inspector");
     ImGui::TextDisabled("Step 8");
     ImGui::End();
 }
+
+void EditorUI::Select(GameObject* gameObject)
+{
+    m_Selected = gameObject;
+    m_SelectedName = gameObject ? gameObject->GetName() : "";
+}
+
+void EditorUI::RefreshSelection()
+{
+    if (!m_SceneManager)
+        return;
+
+    unsigned int loadCount = m_SceneManager->GetLoadCount();
+
+    if (loadCount == m_SeenLoadCount)
+        return;
+
+    m_SeenLoadCount = loadCount;
+
+    // 예전 씬의 오브젝트는 이미 delete됨 -> 포인터는 버리고 이름으로 다시 찾기
+    // Stop 후에는 같은 이름의 새 오브젝트가 다시 선택돼서 선택이 유지되는 것처럼 보임
+    m_Selected = nullptr;
+
+    if (!m_SelectedName.empty())
+    {
+        m_Selected = FindGameObjectByName(m_SelectedName);
+    }
+}
+
+GameObject* EditorUI::FindGameObjectByName(const std::string& name) const
+{
+    Scene* scene = m_SceneManager ? m_SceneManager->GetCurrentScene() : nullptr;
+
+    if (!scene)
+        return nullptr;
+
+    for (GameObject* gameObject : scene->GetGameObjects())
+    {
+        if (gameObject->GetName() == name)
+            return gameObject;
+    }
+
+    return nullptr;
+}
+
+void EditorUI::DrawHierarchy()
+{
+    ImGui::Begin("Hierarchy");
+
+    Scene* scene = m_SceneManager ? m_SceneManager->GetCurrentScene() : nullptr;
+
+    if (scene)
+    {
+        ImGui::TextDisabled("%d objects", scene->GetObjectCount());
+        ImGui::Separator();
+
+        // 루트(부모 없는 오브젝트)만 여기서 그리고, 자식은 DrawGameObjectNode가 재귀로
+        for (GameObject* gameObject : scene->GetGameObjects())
+        {
+            if (!gameObject->GetParent())
+            {
+                DrawGameObjectNode(gameObject);
+            }
+        }
+
+        // Delete 키로 삭제 (Hierarchy 창이 포커스일 때만)
+        if (m_Selected &&
+            ImGui::IsWindowFocused(ImGuiFocusedFlags_RootAndChildWindows) &&
+            ImGui::IsKeyPressed(ImGuiKey_Delete))
+        {
+            m_PendingDelete = m_Selected;
+        }
+
+        // 남은 빈 공간: 클릭하면 선택 해제, 여기에 드롭하면 부모 없는(루트) 오브젝트로
+        ImVec2 rest = ImGui::GetContentRegionAvail();
+
+        if (rest.x > 1.0f)
+        {
+            ImGui::InvisibleButton("##HierarchyEmpty", ImVec2(rest.x, (std::max)(rest.y, 20.0f)));
+
+            if (ImGui::IsItemClicked())
+            {
+                Select(nullptr);
+            }
+
+            if (ImGui::BeginDragDropTarget())
+            {
+                if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("GAMEOBJECT"))
+                {
+                    m_PendingReparentChild = *(GameObject**)payload->Data;
+                    m_PendingReparentParent = nullptr;
+                    m_PendingReparent = true;
+                }
+
+                ImGui::EndDragDropTarget();
+            }
+        }
+    }
+
+    ImGui::End();
+
+    // 트리를 다 그린 뒤에 실제로 바꿈
+    ApplyPendingHierarchyChanges(scene);
+}
+
+void EditorUI::DrawGameObjectNode(GameObject* gameObject)
+{
+    const std::vector<GameObject*>& children = gameObject->GetChildren();
+
+    ImGuiTreeNodeFlags flags =
+        ImGuiTreeNodeFlags_OpenOnArrow |
+        ImGuiTreeNodeFlags_OpenOnDoubleClick |
+        ImGuiTreeNodeFlags_SpanAvailWidth;
+
+    // 자식이 없으면 화살표 없는 잎(Leaf)
+    if (children.empty())
+        flags |= ImGuiTreeNodeFlags_Leaf | ImGuiTreeNodeFlags_NoTreePushOnOpen;
+
+    if (gameObject == m_Selected)
+        flags |= ImGuiTreeNodeFlags_Selected;
+
+    // 이름이 같은 오브젝트가 있어도 ImGui가 구분하도록 포인터를 ID로 사용
+    bool open = ImGui::TreeNodeEx((void*)gameObject, flags, "%s", gameObject->GetName().c_str());
+
+    // 화살표 클릭(펼치기)은 선택으로 치지 않음
+    if (ImGui::IsItemClicked() && !ImGui::IsItemToggledOpen())
+    {
+        Select(gameObject);
+    }
+
+    // 우클릭 메뉴
+    if (ImGui::BeginPopupContextItem())
+    {
+        if (gameObject->GetParent() && ImGui::MenuItem("Unparent"))
+        {
+            m_PendingReparentChild = gameObject;
+            m_PendingReparentParent = nullptr;
+            m_PendingReparent = true;
+        }
+
+        if (ImGui::MenuItem("Delete"))
+        {
+            m_PendingDelete = gameObject;
+        }
+
+        ImGui::EndPopup();
+    }
+
+    // 드래그 시작: 끌고 가는 데이터 = GameObject 포인터
+    if (ImGui::BeginDragDropSource())
+    {
+        ImGui::SetDragDropPayload("GAMEOBJECT", &gameObject, sizeof(GameObject*));
+        ImGui::Text("%s", gameObject->GetName().c_str());
+        ImGui::EndDragDropSource();
+    }
+
+    // 여기에 놓으면 이 오브젝트의 자식으로
+    if (ImGui::BeginDragDropTarget())
+    {
+        if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("GAMEOBJECT"))
+        {
+            m_PendingReparentChild = *(GameObject**)payload->Data;
+            m_PendingReparentParent = gameObject;
+            m_PendingReparent = true;
+        }
+
+        ImGui::EndDragDropTarget();
+    }
+
+    if (open && !children.empty())
+    {
+        for (GameObject* child : children)
+        {
+            DrawGameObjectNode(child);
+        }
+
+        ImGui::TreePop();
+    }
+}
+
+void EditorUI::ApplyPendingHierarchyChanges(Scene* scene)
+{
+    if (m_PendingReparent && m_PendingReparentChild)
+    {
+        // keepWorldTransform = true: 화면상 위치는 그대로, 로컬 값만 다시 계산
+        // 자기 자신이나 자기 자손을 부모로 하려 하면 SetParent가 false로 거절함
+        m_PendingReparentChild->SetParent(m_PendingReparentParent, true);
+    }
+
+    m_PendingReparent = false;
+    m_PendingReparentChild = nullptr;
+    m_PendingReparentParent = nullptr;
+
+    if (m_PendingDelete && scene)
+    {
+        // 지울 오브젝트(또는 그 자식)가 선택돼 있을 수 있으니 선택부터 해제
+        Select(nullptr);
+
+        scene->DestroyGameObject(m_PendingDelete);
+    }
+
+    m_PendingDelete = nullptr;
+}
+
 
 bool EditorUI::HandleWindowMessage(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 {

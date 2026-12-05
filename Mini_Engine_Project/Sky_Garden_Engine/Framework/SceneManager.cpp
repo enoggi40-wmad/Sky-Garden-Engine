@@ -134,6 +134,7 @@ void SceneManager::LoadScene(SceneType type)
     }
 
     m_CurrentSceneType = type;
+    m_LoadCount++;
 
     if (m_CurrentScene)
     {

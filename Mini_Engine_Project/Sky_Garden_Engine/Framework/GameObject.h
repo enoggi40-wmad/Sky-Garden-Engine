@@ -78,6 +78,9 @@ public:
 
 	// 부모 GameObject 반환
     GameObject* GetParent() const;
+
+    // 자식 목록 (읽기 전용, 에디터 Hierarchy용)
+    const std::vector<GameObject*>& GetChildren() const { return m_Children; }
     
 
     // 부모 설정. 연결할 수 없으면 false 반환

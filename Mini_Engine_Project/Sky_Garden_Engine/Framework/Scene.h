@@ -66,6 +66,12 @@ public:
     int GetObjectCount() const;
     int GetPolygonCount() const;
 
+    // 씬의 모든 GameObject (읽기 전용, 에디터 Hierarchy용)
+    const std::vector<GameObject*>& GetGameObjects() const { return gameObjects; }
+
+    // GameObject와 그 자식들을 씬에서 빼고 삭제
+    void DestroyGameObject(GameObject* gameObject);
+
     // 카메라를 밖에서 받아서 그리기 (에디터 카메라 등)
     bool RenderWithCamera(
         D3DClass* d3d,

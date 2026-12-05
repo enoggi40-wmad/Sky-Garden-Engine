@@ -197,7 +197,7 @@ void SakuraScene::Initialize(ResourceManager* resourceManager)
         player->transform.SetWorldScale({ 30.0f, 30.0f, 30.0f });
         player->transform.SetLocalEulerAngles({ 0.0f, 0.0f, 0.0f });
 
-        // AddGameObject 전에 붙여야 RendererManager에 등록됨
+        
         player->AddComponent<SkinnedModelRenderer>(
             characterModel,
             characterMaterial

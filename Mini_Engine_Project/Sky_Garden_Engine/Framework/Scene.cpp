@@ -20,6 +20,8 @@
 #include "Physics.h"
 #include "Collider.h"
 
+#include <algorithm>
+
 //
 Scene::Scene()
 {
@@ -34,20 +36,19 @@ Scene::Scene()
 
 Scene::~Scene()
 {
-    // RendererManager는 Renderer를 소유하지 않음
-    if (m_RendererManager)
-    {
-        delete m_RendererManager;
-        m_RendererManager = nullptr;
-    }
-
-    // Scene이 GameObject의 소유권을 가진다고 가정
+    // GameObject를 먼저 지운다
+    // GameObject 소멸자가 OnComponentRemoved()를 부르므로
+    // 매니저들은 그때까지 살아 있어야 함
     for (GameObject* gameObject : gameObjects)
     {
         delete gameObject;
     }
 
     gameObjects.clear();
+
+    // RendererManager는 Renderer를 소유하지 않음 (목록만)
+    delete m_RendererManager;
+    m_RendererManager = nullptr;
 
     delete m_LightManager;
     m_LightManager = nullptr;
@@ -70,15 +71,6 @@ void Scene::AddGameObject(GameObject* gameObject)
 
     gameObject->m_Scene = this;
 
-    // 기존 Renderer 등록
-    Renderer* renderer =
-        gameObject->GetComponent<Renderer>();
-
-    if (renderer)
-    {
-        m_RendererManager->AddRenderer(renderer);
-    }
-
     // 이미 추가되어 있던 Light 컴포넌트 등록
     for (Component* component : gameObject->components)
     {
@@ -86,9 +78,49 @@ void Scene::AddGameObject(GameObject* gameObject)
     }
 }
 
+void Scene::DestroyGameObject(GameObject* gameObject)
+{
+    if (!gameObject || gameObject->m_Scene != this)
+        return;
+
+    // 자식부터 삭제 (Unity처럼 부모를 지우면 자식도 같이)
+    // 복사본으로 도는 이유: 자식이 지워질 때 m_Children에서 자기를 빼므로 원본이 바뀜
+    std::vector<GameObject*> children = gameObject->m_Children;
+
+    for (GameObject* child : children)
+    {
+        DestroyGameObject(child);
+    }
+
+    // 활성 카메라가 이 오브젝트에 붙어 있으면 해제 (안 하면 dangling)
+    if (m_ActiveCamera && m_ActiveCamera->GetGameObject() == gameObject)
+    {
+        m_ActiveCamera = nullptr;
+    }
+
+    // 씬 목록에서 빼기
+    gameObjects.erase(
+        std::remove(gameObjects.begin(), gameObjects.end(), gameObject),
+        gameObjects.end());
+
+    // 소멸자가 부모 연결 해제 + 컴포넌트마다 OnComponentRemoved (6단계)
+    delete gameObject;
+}
+
+
+
 
 void Scene::OnComponentAdded(Component* component)
 {
+	// Renderer 등록
+    Renderer* renderer = dynamic_cast<Renderer*>(component);
+
+    if (renderer)
+    {
+        m_RendererManager->AddRenderer(renderer);
+    }
+
+	// Light 등록
     Light* light = dynamic_cast<Light*>(component);
 
     if (light)
@@ -108,6 +140,14 @@ void Scene::OnComponentAdded(Component* component)
 
 void Scene::OnComponentRemoved(Component* component)
 {
+    Renderer* renderer = dynamic_cast<Renderer*>(component);
+
+    if (renderer)
+    {
+        m_RendererManager->RemoveRenderer(renderer);
+    }
+
+
     Light* light = dynamic_cast<Light*>(component);
 
     if (light)

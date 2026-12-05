@@ -4,10 +4,13 @@
 
 #include "EditorCamera.h"
 #include "SceneManager.h"   // SceneType
+#include <string>
 
 struct ID3D11Device;
 struct ID3D11DeviceContext;
 class RenderTexture;
+class GameObject;
+class Scene;
 
 // 에디터 상태: Edit = 씬 멈춤 (구경, 편집) / Play = 게임 실행
 enum class PlayState
@@ -53,6 +56,9 @@ public:
     // GraphicsClass가 씬 Update 여부를 정할 때 사용
     bool IsPlaying() const { return m_PlayState == PlayState::Play; }
 
+    // Hierarchy에서 선택된 오브젝트 (8단계 Inspector가 사용)
+    GameObject* GetSelected() const { return m_Selected; }
+
     static bool HandleWindowMessage(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
 private:
@@ -63,6 +69,14 @@ private:
     void DrawFullscreenGameView();
     void DrawPlaceholderWindows();
     void DrawPlayButton();
+
+    void DrawHierarchy();
+    void DrawGameObjectNode(GameObject* gameObject);
+    void ApplyPendingHierarchyChanges(Scene* scene);
+
+    void Select(GameObject* gameObject);
+    void RefreshSelection();
+    GameObject* FindGameObjectByName(const std::string& name) const;
 
     void Play();
     void Stop();
@@ -102,4 +116,19 @@ private:
     // Play 누르기 전에 열어둔 씬 (Stop하면 이 씬으로 돌아감)
     // 에디터에만 있는 개념이라 SceneManager가 아니라 여기서 기억
     SceneType m_EditScene = SceneType::Sakura;
+
+
+    // ---- Hierarchy ----
+    // 선택된 오브젝트. 씬이 바뀌면 이 포인터는 지워진 메모리를 가리키게 되므로
+    // 이름을 따로 기억했다가 새 씬에서 다시 찾는다
+    GameObject* m_Selected = nullptr;
+    std::string m_SelectedName;
+    unsigned int m_SeenLoadCount = 0;
+
+    // 트리를 그리는 도중에 목록을 바꾸면 안 되므로 예약만 해두고 다 그린 뒤 적용
+    GameObject* m_PendingDelete = nullptr;
+    GameObject* m_PendingReparentChild = nullptr;
+    GameObject* m_PendingReparentParent = nullptr;   // nullptr = 루트로
+    bool m_PendingReparent = false;
+
 };

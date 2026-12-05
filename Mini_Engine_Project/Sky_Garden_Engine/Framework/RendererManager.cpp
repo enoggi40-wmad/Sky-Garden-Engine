@@ -30,6 +30,23 @@ void RendererManager::AddRenderer(Renderer* renderer)
     }
 }
 
+void RendererManager::RemoveRenderer(Renderer* renderer)
+{
+    if (!renderer)
+    {
+        return;
+    }
+
+    // 투명 여부가 등록 후 바뀌었을 수 있으니 두 목록 모두에서 제거
+    m_OpaqueRenderers.erase(
+        std::remove(m_OpaqueRenderers.begin(), m_OpaqueRenderers.end(), renderer),
+        m_OpaqueRenderers.end());
+
+    m_TransparentRenderers.erase(
+        std::remove(m_TransparentRenderers.begin(), m_TransparentRenderers.end(), renderer),
+        m_TransparentRenderers.end());
+}
+
 void RendererManager::Clear()
 {
     m_OpaqueRenderers.clear();

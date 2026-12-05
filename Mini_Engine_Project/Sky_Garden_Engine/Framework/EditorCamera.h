@@ -23,6 +23,9 @@ public:
 
     bool HasBeenAligned() const { return m_Aligned; }
 
+    // 다른 씬을 열었을 때 그 씬의 게임 카메라 위치로 다시 맞추게 함
+    void ResetAlignment() { m_Aligned = false; }
+
 private:
     // 회전 행렬 (Pitch, Yaw 순서는 FreeCameraController와 같은 규칙)
     DirectX::XMMATRIX GetRotationMatrix() const;

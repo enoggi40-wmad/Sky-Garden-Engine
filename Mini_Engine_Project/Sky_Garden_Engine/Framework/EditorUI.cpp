@@ -33,7 +33,7 @@ EditorUI::~EditorUI()
 }
 
 bool EditorUI::Initialize(HWND hwnd, ID3D11Device* device, ID3D11DeviceContext* deviceContext,
-    int gameWidth, int gameHeight)
+    int gameWidth, int gameHeight, SceneManager* sceneManager)
 {
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
@@ -67,6 +67,11 @@ bool EditorUI::Initialize(HWND hwnd, ID3D11Device* device, ID3D11DeviceContext* 
     m_Initialized = true;
 
     SetVisible(true);
+
+    // 에디터는 Sakura 씬을 열어둔 Edit 상태로 시작
+    // (제출 빌드는 SceneManager::Initialize 그대로 Title부터)
+    m_SceneManager = sceneManager;
+    OpenScene(SceneType::Sakura);
 
     return true;
 }
@@ -125,17 +130,27 @@ void EditorUI::Update()
     if (f1Pressed && !m_PreviousF1Pressed)
     {
         SetVisible(!m_Visible);
+
+        // 게임 화면만 보는데 멈춰 있으면 이상하니까 자동으로 Play
+        if (!m_Visible && !IsPlaying())
+        {
+            Play();
+        }
     }
 
     m_PreviousF1Pressed = f1Pressed;
 
     ImGuiIO& io = ImGui::GetIO();
+    bool playing = IsPlaying();
 
-    // ImGui가 마우스를 쓰는 중이어도, Game 화면 위라면 게임에 넘김
+    // 게임 마우스: Play 중이고 Game 화면 위에 있을 때만
     DirectInputClass::Get().SetMouseBlocked(
-        m_Visible && io.WantCaptureMouse && !m_GameViewHovered);
+        m_Visible && (!playing || !m_GameViewHovered));
+
+    // 게임 키보드: Play 중이고 Game 창이 포커스일 때만
+    // (Scene 창에서 WASD로 날아다닐 때 캐릭터가 같이 걷지 않게)
     DirectInputClass::Get().SetKeyboardBlocked(
-        m_Visible && (io.WantCaptureKeyboard || m_SceneViewControlling));
+        m_Visible && (!playing || !m_GameViewFocused || io.WantCaptureKeyboard || m_SceneViewControlling));
 }
 
 void EditorUI::Render()
@@ -167,6 +182,8 @@ void EditorUI::Render()
         m_GameViewVisible = true;
         m_SceneViewVisible = false;
         m_SceneViewControlling = false;
+        m_GameViewHovered = true;   // 숨김 모드: 화면 전체가 게임
+        m_GameViewFocused = true;
 
         DrawFullscreenGameView();
     }
@@ -179,6 +196,18 @@ void EditorUI::DrawMainMenuBar()
 {
     if (ImGui::BeginMainMenuBar())
     {
+        // Scene: Edit 모드에서만 다른 씬 열기 (Play 중엔 회색)
+        if (ImGui::BeginMenu("Scene", !IsPlaying()))
+        {
+            if (ImGui::MenuItem("Title", nullptr, m_EditScene == SceneType::Title))
+                OpenScene(SceneType::Title);
+
+            if (ImGui::MenuItem("Sakura", nullptr, m_EditScene == SceneType::Sakura))
+                OpenScene(SceneType::Sakura);
+
+            ImGui::EndMenu();
+        }
+
         if (ImGui::BeginMenu("Window"))
         {
             ImGui::MenuItem("ImGui Demo", nullptr, &m_ShowDemoWindow);
@@ -186,6 +215,8 @@ void EditorUI::DrawMainMenuBar()
         }
 
         ImGui::TextDisabled("   F1: Hide Editor");
+
+        DrawPlayButton();
 
         ImGui::EndMainMenuBar();
     }
@@ -202,6 +233,9 @@ void EditorUI::DrawGameView()
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
     m_GameViewVisible = ImGui::Begin("Game");
     ImGui::PopStyleVar();
+
+    m_GameViewHovered = false;
+    m_GameViewFocused = ImGui::IsWindowFocused();
 
     if (m_GameViewVisible)
     {
@@ -284,6 +318,68 @@ bool EditorUI::ConsumeAlignRequest()
     bool requested = m_AlignRequested;
     m_AlignRequested = false;
     return requested;
+}
+
+void EditorUI::DrawPlayButton()
+{
+    const float buttonWidth = 70.0f;
+
+    // 메뉴바 가운데
+    ImGui::SetCursorPosX((ImGui::GetWindowWidth() - buttonWidth) * 0.5f);
+
+    if (IsPlaying())
+    {
+        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.65f, 0.15f, 0.15f, 1.0f));
+
+        if (ImGui::Button("Stop", ImVec2(buttonWidth, 0.0f)))
+            Stop();
+
+        ImGui::PopStyleColor();
+    }
+    else
+    {
+        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.15f, 0.45f, 0.20f, 1.0f));
+
+        if (ImGui::Button("Play", ImVec2(buttonWidth, 0.0f)))
+            Play();
+
+        ImGui::PopStyleColor();
+    }
+}
+
+void EditorUI::Play()
+{
+    // Edit 모드에선 Update가 안 돌아서 씬이 처음 상태 그대로라 다시 로드할 필요 없음
+    m_PlayState = PlayState::Play;
+
+    // 바로 조작할 수 있게 Game 창에 포커스
+    ImGui::SetWindowFocus("Game");
+}
+
+void EditorUI::Stop()
+{
+    m_PlayState = PlayState::Edit;
+
+    // 씬을 코드로 만드는 구조라 다시 로드하는 게 가장 확실한 복원
+    // (Play 중에 Title -> Sakura로 넘어갔어도 열어둔 씬으로 돌아감)
+    // EditorCamera는 씬 밖에 있어서 위치가 그대로 유지됨
+    if (m_SceneManager)
+    {
+        m_SceneManager->LoadScene(m_EditScene);
+    }
+}
+
+void EditorUI::OpenScene(SceneType type)
+{
+    // Play 중에는 에디터가 씬을 바꾸지 않음 (게임 코드의 씬 전환은 허용)
+    if (IsPlaying() || !m_SceneManager)
+        return;
+
+    m_EditScene = type;
+    m_SceneManager->LoadScene(type);
+
+    // 다른 씬이니까 에디터 카메라를 그 씬의 게임 카메라 위치로 다시 맞춤
+    m_EditorCamera.ResetAlignment();
 }
 
 void EditorUI::DrawFullscreenGameView()

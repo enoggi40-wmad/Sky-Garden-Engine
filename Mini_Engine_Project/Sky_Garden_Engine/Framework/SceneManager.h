@@ -50,6 +50,9 @@ public:
 	void Shutdown();
 
 	bool IsTitleScene() const;
+
+	// 에디터가 지금 열린 씬 종류를 확인할 때 사용
+	SceneType GetCurrentSceneType() const { return m_CurrentSceneType; }
 	
 
 private:

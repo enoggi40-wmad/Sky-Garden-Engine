@@ -25,7 +25,9 @@ const bool VSYNC_ENABLED = true;
 const float SCREEN_DEPTH = 3000.0f;
 const float SCREEN_NEAR = 0.1f;
 
-const bool EDITOR_ENABLED = true;
+const bool EDITOR_ENABLED = true;    
+//const bool EDITOR_ENABLED = false;   
+
 
 // 에디터의 Game 창 해상도 (창 크기와 별개로 게임은 항상 이 크기 기준)
 const int GAME_VIEW_WIDTH = 800;

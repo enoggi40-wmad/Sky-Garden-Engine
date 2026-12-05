@@ -203,7 +203,8 @@ bool GraphicsClass::Initialize(
     {
         m_EditorUI = new EditorUI;
 
-        if (!m_EditorUI->Initialize(hwnd, m_D3D->GetDevice(), m_D3D->GetDeviceContext(), gameWidth, gameHeight))
+        if (!m_EditorUI->Initialize(hwnd, m_D3D->GetDevice(), m_D3D->GetDeviceContext(),
+                                    gameWidth, gameHeight, m_SceneManager))
         {
             MessageBox(hwnd, L"Could not initialize the editor UI.", L"Error", MB_OK);
             return false;
@@ -357,7 +358,13 @@ bool GraphicsClass::Frame(int fps, int cpu)
     // Scene Update
     // =====================================================
 
-    m_SceneManager->Update(deltaTime);
+    // ¿¡µðÅÍ Edit ¸ðµå¿¡¼­´Â ¾ÀÀ» ¸ØÃã (Á¦Ãâ ºôµå´Â Ç×»ó Update)
+    bool updateScene = !m_EditorUI || m_EditorUI->IsPlaying();
+
+    if (updateScene)
+    {
+        m_SceneManager->Update(deltaTime);
+    }
 
 
     // =====================================================

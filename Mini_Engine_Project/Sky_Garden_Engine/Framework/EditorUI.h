@@ -3,10 +3,18 @@
 #include <windows.h>
 
 #include "EditorCamera.h"
+#include "SceneManager.h"   // SceneType
 
 struct ID3D11Device;
 struct ID3D11DeviceContext;
 class RenderTexture;
+
+// 에디터 상태: Edit = 씬 멈춤 (구경, 편집) / Play = 게임 실행
+enum class PlayState
+{
+    Edit,
+    Play
+};
 
 // =====================================================
 // EditorUI
@@ -21,7 +29,7 @@ public:
     ~EditorUI();
 
     bool Initialize(HWND hwnd, ID3D11Device* device, ID3D11DeviceContext* deviceContext,
-        int gameWidth, int gameHeight);
+        int gameWidth, int gameHeight, SceneManager* sceneManager);
     void Shutdown();
 
     void Update();
@@ -42,6 +50,9 @@ public:
     // "Align to Game Camera" 버튼이 눌렸는지 (한 번 읽으면 false로)
     bool ConsumeAlignRequest();
 
+    // GraphicsClass가 씬 Update 여부를 정할 때 사용
+    bool IsPlaying() const { return m_PlayState == PlayState::Play; }
+
     static bool HandleWindowMessage(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
 private:
@@ -51,6 +62,11 @@ private:
     void DrawSceneView();
     void DrawFullscreenGameView();
     void DrawPlaceholderWindows();
+    void DrawPlayButton();
+
+    void Play();
+    void Stop();
+    void OpenScene(SceneType type);   // Edit 모드에서만
 
     void DrawTextureFit(RenderTexture* texture);
     void DrawTexture(RenderTexture* texture, float width, float height);
@@ -76,4 +92,14 @@ private:
     bool m_AlignRequested = false;
 
     bool m_GameViewHovered = false;   // Game 화면 위에 마우스가 있음 (게임에 마우스 전달)
+    bool m_GameViewFocused = false;   // Game 창이 포커스 (게임 키보드 입력 허용)
+
+    // GraphicsClass가 소유, EditorUI는 빌려 씀 (연관)
+    SceneManager* m_SceneManager = nullptr;
+
+    PlayState m_PlayState = PlayState::Edit;
+
+    // Play 누르기 전에 열어둔 씬 (Stop하면 이 씬으로 돌아감)
+    // 에디터에만 있는 개념이라 SceneManager가 아니라 여기서 기억
+    SceneType m_EditScene = SceneType::Sakura;
 };

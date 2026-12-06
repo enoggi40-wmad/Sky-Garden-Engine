@@ -2,6 +2,7 @@
 
 #include "Component.h"
 #include <DirectXMath.h>
+#include "PropertyList.h"
 
 class GameObject;
 
@@ -34,6 +35,13 @@ public:
 	float GetIntensity() const 
 	{
 		return m_Intensity;
+	}
+
+	// 자식(Point, Spot, Directional)이 공통으로 쓰는 값
+	void GetProperties(PropertyList& props) override
+	{
+		props.Color("Color", &m_DiffuseColor);
+		props.Float("Intensity", &m_Intensity, 0.01f, 0.0f, 100.0f);
 	}
 
 protected:

@@ -44,6 +44,27 @@ void GameObject::NotifyComponentAdded(Component* component)
 }
 
 
+bool GameObject::RemoveComponent(Component* component)
+{
+    auto it = std::find(components.begin(), components.end(), component);
+
+    if (it == components.end())
+        return false;
+
+    components.erase(it);
+
+    // 6단계 : Renderer, Light, Collider를 매니저 목록에서 빼기
+    if (m_Scene)
+    {
+        m_Scene->OnComponentRemoved(component);
+    }
+
+    delete component;
+
+    return true;
+}
+
+
 
 GameObject* GameObject::GetParent() const
 {

@@ -5,13 +5,17 @@
 class Rotator : public Component
 {
 public:
-    Rotator(GameObject* ownerObject, float rotateSpeed)
+    Rotator(
+        GameObject* ownerObject, 
+        float rotateSpeed = 1.0f
+    )
         : Component(ownerObject),
         speed(rotateSpeed)
     {
     }
 
     void Update(float deltaTime) override;
+    void GetProperties(PropertyList& props) override;
 
     // 회전 속도 변경
     void SetSpeed(float newSpeed)

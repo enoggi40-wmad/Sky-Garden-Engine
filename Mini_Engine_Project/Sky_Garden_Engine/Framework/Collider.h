@@ -14,6 +14,7 @@
 
 #include "Component.h"
 #include "CollisionMath.h"
+#include "PropertyList.h"
 
 class GameObject;
 
@@ -63,6 +64,14 @@ public:
     // ---- Enable ----
     void SetEnabled(bool enabled) { m_Enabled = enabled; }
     bool IsEnabled() const { return m_Enabled; }
+
+
+    // MeshCollider 등 자식은 이걸 물려받음
+    void GetProperties(PropertyList& props) override
+    {
+        props.Bool("Enabled", &m_Enabled);
+        props.Int("Layer", &m_Layer, 0, 31);
+    }
 
 protected:
     // 자식 클래스가 자기 모양에 맞게 계산해서 채움

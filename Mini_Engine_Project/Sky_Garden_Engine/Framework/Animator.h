@@ -37,10 +37,13 @@ public:
     int  GetClipCount() const { return (int)m_Clips.size(); }
 
     void SetSpeed(float speed) { m_Speed = speed; }
+    float GetSpeed() const { return m_Speed; }
 
     // 렌더러에서 사용
     bool HasPose() const { return m_HasPose; }
     DirectX::XMMATRIX GetWorldTM(int nodeIndex) const;
+
+	void GetProperties(PropertyList& props) override;
 
 private:
     SkinnedModelClass* m_Model;

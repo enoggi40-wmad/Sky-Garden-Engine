@@ -21,6 +21,7 @@ public:
     // 카메라가 속한 Transform 반환
     const Transform& GetTransform() const;
 
+
 private:
     bool m_IsActive = false;
 };

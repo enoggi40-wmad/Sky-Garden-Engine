@@ -24,7 +24,8 @@ class Physics;
 class CharacterController : public Component
 {
 public:
-    CharacterController(GameObject* owner, Physics* physics);
+    // physics를 안 주면 붙어 있는 Scene의 Physics를 씀 (Add Component용)
+    CharacterController(GameObject* owner, Physics* physics = nullptr);
 
     // 1. 중력 : 떨어지는 속도만 누적 (바닥에 있으면 안 쌓음)
     void ApplyGravity(float deltaTime);
@@ -56,7 +57,13 @@ public:
     // 발 + stepOffset ~ 발 + 이 높이 사이에 무언가 있으면 막힘
     void SetObstacleCheckHeight(float value) { m_ObstacleCheckHeight = value; }
 
+	void GetProperties(PropertyList& props) override;
+
 private:
+    // 직접 받은 Physics가 있으면 그것, 없으면 Scene의 것
+    Physics* FindPhysics() const;
+
+
     // 발밑 바닥 찾기
     // footPosition : 발바닥 월드 위치, downReach : 발 아래로 찾을 거리
     bool ProbeGround(

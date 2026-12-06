@@ -84,3 +84,16 @@ bool AudioSource::IsLoaded() const
 {
     return m_Clip && m_Clip->IsLoaded();
 }
+
+void AudioSource::GetProperties(PropertyList& props)
+{
+    props.Float("Volume", &m_Volume, 0.01f, 0.0f, 1.0f);
+    props.Bool("Loop", &m_Loop);
+    props.Bool("Play On Start", &m_PlayOnStart);
+}
+
+void AudioSource::OnValidate()
+{
+    // 볼륨은 소리 버퍼에도 넣어야 해서 Setter를 다시 부름
+    SetVolume(m_Volume);
+}

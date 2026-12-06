@@ -1,6 +1,7 @@
 
 #include "CameraComponent.h"
 #include "GameObject.h"
+#include "ComponentFactory.h"
 
 CameraComponent::CameraComponent(GameObject* owner)
     : Component(owner)
@@ -29,3 +30,5 @@ const Transform& CameraComponent::GetTransform() const
 {
     return gameObject->transform;
 }
+
+REGISTER_COMPONENT(CameraComponent);

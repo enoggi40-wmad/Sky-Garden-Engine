@@ -24,6 +24,11 @@ public:
     void SetOuterAngle(float angle);
     float GetOuterAngle() const;
 
+    void GetProperties(PropertyList& props) override;
+
+    void OnValidate() override;
+    
+
 private:
     float m_Range = 10.0f;
 

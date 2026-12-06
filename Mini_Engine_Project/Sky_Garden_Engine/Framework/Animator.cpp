@@ -1,5 +1,6 @@
 #include "Animator.h"
 #include "SkinnedModelClass.h"
+#include "PropertyList.h"
 
 #include <cmath>
 
@@ -121,4 +122,10 @@ void Animator::Update(float deltaTime)
     }
 
     m_HasPose = true;
+}
+
+
+void Animator::GetProperties(PropertyList& props)
+{
+    props.Float("Speed", &m_Speed, 0.01f, 0.0f, 10.0f);
 }

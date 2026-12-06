@@ -6,11 +6,14 @@
 #include "SceneManager.h"   // SceneType
 #include <string>
 
+#include <DirectXMath.h>
+
 struct ID3D11Device;
 struct ID3D11DeviceContext;
 class RenderTexture;
 class GameObject;
 class Scene;
+class Component;
 
 // 에디터 상태: Edit = 씬 멈춤 (구경, 편집) / Play = 게임 실행
 enum class PlayState
@@ -67,7 +70,8 @@ private:
     void DrawGameView();
     void DrawSceneView();
     void DrawFullscreenGameView();
-    void DrawPlaceholderWindows();
+    void DrawInspector();
+    void DrawTransformInspector(GameObject* gameObject);
     void DrawPlayButton();
 
     void DrawHierarchy();
@@ -84,6 +88,9 @@ private:
 
     void DrawTextureFit(RenderTexture* texture);
     void DrawTexture(RenderTexture* texture, float width, float height);
+
+    // Hierarchy에서 마우스를 누른 노드 (뗄 때 선택 판정용, 비교만 하고 접근은 안 함)
+    GameObject* m_PressedNode = nullptr;
 
 private:
     bool m_Initialized = false;
@@ -130,5 +137,20 @@ private:
     GameObject* m_PendingReparentChild = nullptr;
     GameObject* m_PendingReparentParent = nullptr;   // nullptr = 루트로
     bool m_PendingReparent = false;
+
+
+    // ---- Inspector ----
+    // 지금 Inspector가 보여주는 오브젝트 (바뀌면 아래 값들을 새로 채움)
+    GameObject* m_InspectorTarget = nullptr;
+    char m_NameBuffer[128] = {};
+
+    // 회전 표시용 오일러 각 캐시
+    // 쿼터니언 -> 오일러 변환은 답이 여러 개라 매 프레임 다시 구하면 숫자가 튐
+    DirectX::XMFLOAT3 m_EulerCache = { 0.0f, 0.0f, 0.0f };
+    DirectX::XMFLOAT4 m_EulerSourceRotation = { 0.0f, 0.0f, 0.0f, 1.0f };
+
+
+    // 컴포넌트 목록을 그리는 도중에 지우면 안 되므로 예약
+    Component* m_PendingRemoveComponent = nullptr;
 
 };

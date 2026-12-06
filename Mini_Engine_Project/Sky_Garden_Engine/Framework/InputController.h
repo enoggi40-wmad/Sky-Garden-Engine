@@ -13,6 +13,9 @@ public:
 	);
 	
 	virtual void Update(float deltaTime) override;
+
+	void GetProperties(PropertyList& props) override;
+
 private:
 	float m_MoveSpeed;
 };

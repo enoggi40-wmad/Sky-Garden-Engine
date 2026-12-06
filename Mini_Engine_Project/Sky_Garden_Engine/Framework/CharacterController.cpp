@@ -2,6 +2,9 @@
 #include "GameObject.h"
 #include "Transform.h"
 #include "Physics.h"
+#include "PropertyList.h"
+#include "ComponentFactory.h"
+#include "Scene.h"
 
 #include <cmath>
 
@@ -19,14 +22,15 @@ CharacterController::CharacterController(GameObject* owner, Physics* physics)
 // -------------------------------------------------
 void CharacterController::ApplyGravity(float deltaTime)
 {
-    if (!m_Physics)
+    Physics* physics = FindPhysics();
+    if (!physics)
         return;
 
     // 바닥에 서 있으면 속도를 쌓지 않음
     if (m_IsGrounded && m_VelocityY <= 0.0f)
         return;
 
-    m_VelocityY += m_Physics->GetGravity().y * deltaTime;   // gravity.y 는 음수
+    m_VelocityY += physics->GetGravity().y * deltaTime;   // gravity.y 는 음수
 
     // 최대 낙하 속도 제한
     if (m_VelocityY < -m_MaxFallSpeed)
@@ -44,7 +48,8 @@ bool CharacterController::ProbeGround(
     float downReach,
     RaycastHit& outHit) const
 {
-    if (!m_Physics)
+    Physics* physics = FindPhysics();
+    if (!physics)
         return false;
 
     Ray ray;
@@ -53,7 +58,7 @@ bool CharacterController::ProbeGround(
 
     float rayLength = m_StepOffset + downReach;
 
-    return m_Physics->Raycast(ray, rayLength, outHit, m_GroundMask);
+    return physics->Raycast(ray, rayLength, outHit, m_GroundMask);
 }
 
 // -------------------------------------------------
@@ -66,7 +71,8 @@ bool CharacterController::ProbeGround(
 // -------------------------------------------------
 bool CharacterController::IsBlocked(const XMFLOAT3& footPosition) const
 {
-    if (!m_Physics)
+    Physics* physics = FindPhysics();
+    if (!physics)
         return false;
 
     float checkLength = m_ObstacleCheckHeight - m_StepOffset;
@@ -78,7 +84,7 @@ bool CharacterController::IsBlocked(const XMFLOAT3& footPosition) const
     ray.direction = { 0.0f, -1.0f, 0.0f };
 
     RaycastHit hit;
-    return m_Physics->Raycast(ray, checkLength, hit, m_GroundMask);
+    return physics->Raycast(ray, checkLength, hit, m_GroundMask);
 }
 
 // -------------------------------------------------
@@ -152,3 +158,24 @@ void CharacterController::Move(const XMFLOAT3& motion, float deltaTime)
     // 4. 최종 위치 적용 (위치는 여기서만 바뀜)
     transform.SetWorldPosition(position);
 }
+
+
+Physics* CharacterController::FindPhysics() const
+{
+    if (m_Physics)
+        return m_Physics;
+
+    Scene* scene = gameObject->GetScene();
+    return scene ? scene->GetPhysics() : nullptr;
+}
+
+void CharacterController::GetProperties(PropertyList& props)
+{
+    props.Float("Max Fall Speed", &m_MaxFallSpeed, 1.0f, 0.0f, 10000.0f);
+    props.Float("Step Offset", &m_StepOffset, 0.1f, 0.0f, 1000.0f);
+    props.Float("Snap Distance", &m_SnapDistance, 0.1f, 0.0f, 1000.0f);
+    props.Float("Foot Offset", &m_FootOffset, 0.1f, -1000.0f, 1000.0f);
+    props.Float("Obstacle Check Height", &m_ObstacleCheckHeight, 1.0f, 1.0f, 10000.0f);
+}
+
+REGISTER_COMPONENT(CharacterController);

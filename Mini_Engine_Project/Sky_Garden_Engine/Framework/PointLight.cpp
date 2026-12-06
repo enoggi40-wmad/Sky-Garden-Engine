@@ -1,6 +1,7 @@
 #include "PointLight.h"
 #include "GameObject.h"
 #include "Transform.h"
+#include "ComponentFactory.h"
 
 #include <algorithm>
 
@@ -35,4 +36,13 @@ XMFLOAT3 PointLight::GetAttenuation() const
 {
     return m_Attenuation;
 }
+
+void PointLight::GetProperties(PropertyList& props)
+{
+    Light::GetProperties(props);   // 부모 것 (Color, Intensity) 먼저
+    props.Float("Range", &m_Range, 0.5f, 0.0f, 10000.0f);
+    props.Float3("Attenuation (C, L, Q)", &m_Attenuation, 0.001f);
+}
+
+REGISTER_COMPONENT(PointLight);
 

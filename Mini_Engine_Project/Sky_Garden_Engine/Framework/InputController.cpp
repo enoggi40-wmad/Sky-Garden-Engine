@@ -2,6 +2,8 @@
 #include "InputController.h"
 #include "GameObject.h"
 #include "DirectInputClass.h"
+#include "PropertyList.h"
+#include "ComponentFactory.h"
 
 #include <Windows.h>
 
@@ -40,3 +42,10 @@ void InputController::Update(float deltaTime)
         z * moveAmount
         });
 }
+
+void InputController::GetProperties(PropertyList& props)
+{
+    props.Float("Move Speed", &m_MoveSpeed, 0.1f, 0.0f, 10000.0f);
+}
+
+REGISTER_COMPONENT(InputController);

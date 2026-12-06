@@ -4,6 +4,10 @@
 #include "CameraComponent.h"
 #include "InputManager.h"
 #include "DirectInputClass.h"
+
+#include "PropertyList.h"
+#include "ComponentFactory.h"
+
 #include <Windows.h>
 #include <algorithm>
 
@@ -31,8 +35,7 @@ void FreeCameraController::Update(float deltaTime)
     Transform& transform = gameObject->transform;
 
     // 이동 속도
-    const float moveSpeed = 275.0f;
-    float moveDistance = moveSpeed * deltaTime;
+    float moveDistance = m_MoveSpeed * deltaTime;
 
     // 입력 방향
     float forwardInput = 0.0f;
@@ -66,13 +69,11 @@ void FreeCameraController::Update(float deltaTime)
     // 마우스 우클릭 시 회전
     if (input.IsMouseButtonDown(1))
     {
-        const float mouseSensitivity = 0.15f;
-
         float deltaX = static_cast<float>(input.GetMouseDeltaX());
         float deltaY = static_cast<float>(input.GetMouseDeltaY());
 
-        m_Yaw += deltaX * mouseSensitivity;
-        m_Pitch += deltaY * mouseSensitivity;
+        m_Yaw += deltaX * m_MouseSensitivity;
+        m_Pitch += deltaY * m_MouseSensitivity;
 
         m_Pitch = std::clamp(
             m_Pitch,
@@ -87,3 +88,12 @@ void FreeCameraController::Update(float deltaTime)
             });
     }
 }
+
+void FreeCameraController::GetProperties(PropertyList& props)
+{
+    // Pitch, Yaw는 실행 중 내부 상태라 안 띄움 (회전은 Transform 칸에서)
+    props.Float("Move Speed", &m_MoveSpeed, 1.0f, 0.0f, 10000.0f);
+    props.Float("Mouse Sensitivity", &m_MouseSensitivity, 0.01f, 0.01f, 5.0f);
+}
+
+REGISTER_COMPONENT(FreeCameraController);

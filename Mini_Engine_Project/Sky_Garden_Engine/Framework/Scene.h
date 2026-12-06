@@ -23,6 +23,7 @@ struct ID3D11Device;
 class CameraComponent;
 class D3DClass;
 class Physics;
+class Renderer;
 
 class Scene
 {
@@ -71,6 +72,9 @@ public:
 
     // GameObject와 그 자식들을 씬에서 빼고 삭제
     void DestroyGameObject(GameObject* gameObject);
+
+    // Renderer 투명 여부 변경 (RendererManager 목록도 다시 고름)
+    void SetRendererTransparent(Renderer* renderer, bool transparent);
 
     // 카메라를 밖에서 받아서 그리기 (에디터 카메라 등)
     bool RenderWithCamera(

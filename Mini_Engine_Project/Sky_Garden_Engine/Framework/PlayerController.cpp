@@ -4,6 +4,8 @@
 #include "Animator.h"
 #include "DirectInputClass.h"
 #include "CharacterController.h"
+#include "PropertyList.h"
+#include "ComponentFactory.h"
 
 #include <Windows.h>
 #include <cmath>
@@ -140,3 +142,19 @@ void PlayerController::Update(float deltaTime)
             animator->Play(m_IdleClip);          // 점프가 끝나면 Idle로
     }
 }
+
+
+void PlayerController::GetProperties(PropertyList& props)
+{
+    props.Float("Walk Speed", &m_WalkSpeed, 1.0f, 0.0f, 5000.0f);
+    props.Float("Run Speed", &m_RunSpeed, 1.0f, 0.0f, 5000.0f);
+    props.Float("Turn Speed (deg/s)", &m_TurnSpeed, 1.0f, 0.0f, 2000.0f);
+
+    // Animator 클립 번호
+    props.Int("Idle Clip", &m_IdleClip);
+    props.Int("Walk Clip", &m_WalkClip);
+    props.Int("Run Clip", &m_RunClip);
+    props.Int("Jump Clip", &m_JumpClip);
+}
+
+REGISTER_COMPONENT(PlayerController);

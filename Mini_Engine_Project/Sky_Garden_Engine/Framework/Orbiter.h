@@ -9,13 +9,21 @@ class Orbiter : public Component
 public:
     Orbiter(
         GameObject* ownerObject,
-        Transform* center,
-        float radius,
-        float speed,
-        float startAngle
+        Transform* center = nullptr,
+        float radius = 10.0f,
+        float speed = 1.0f,
+        float startAngle = 0.0f
     );
 
     void Update(float deltaTime) override;
+    void GetProperties(PropertyList& props) override;
+
+
+    float GetRadius() const { return m_Radius; }
+    void SetRadius(float radius) { m_Radius = radius; }
+
+    float GetSpeed() const { return m_Speed; }
+    void SetSpeed(float speed) { m_Speed = speed; }
 
 private:
     Transform* m_Center;

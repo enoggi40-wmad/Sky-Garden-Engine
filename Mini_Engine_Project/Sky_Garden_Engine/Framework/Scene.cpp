@@ -92,12 +92,6 @@ void Scene::DestroyGameObject(GameObject* gameObject)
         DestroyGameObject(child);
     }
 
-    // 활성 카메라가 이 오브젝트에 붙어 있으면 해제 (안 하면 dangling)
-    if (m_ActiveCamera && m_ActiveCamera->GetGameObject() == gameObject)
-    {
-        m_ActiveCamera = nullptr;
-    }
-
     // 씬 목록에서 빼기
     gameObjects.erase(
         std::remove(gameObjects.begin(), gameObjects.end(), gameObject),
@@ -105,6 +99,19 @@ void Scene::DestroyGameObject(GameObject* gameObject)
 
     // 소멸자가 부모 연결 해제 + 컴포넌트마다 OnComponentRemoved (6단계)
     delete gameObject;
+}
+
+
+void Scene::SetRendererTransparent(Renderer* renderer, bool transparent)
+{
+    if (!renderer)
+        return;
+
+    // 목록은 등록 순간의 IsTransparent()로 정해지므로
+    // 빼고 -> 값 바꾸고 -> 다시 넣어야 새 목록으로 들어감
+    m_RendererManager->RemoveRenderer(renderer);
+    renderer->SetTransparent(transparent);
+    m_RendererManager->AddRenderer(renderer);
 }
 
 
@@ -140,6 +147,12 @@ void Scene::OnComponentAdded(Component* component)
 
 void Scene::OnComponentRemoved(Component* component)
 {
+    // 활성 카메라가 지워지면 해제 (안 하면 dangling)
+    if (m_ActiveCamera && component == m_ActiveCamera)
+    {
+        m_ActiveCamera = nullptr;
+    }
+
     Renderer* renderer = dynamic_cast<Renderer*>(component);
 
     if (renderer)

@@ -19,9 +19,6 @@
     <Filter Include="Renderers_소스 파일">
       <UniqueIdentifier>{dafe32cd-e726-4f1b-8211-87942b8d8c43}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Components_헤더 파일">
-      <UniqueIdentifier>{8021df4a-3ea3-4622-a362-c922fb5407c2}</UniqueIdentifier>
-    </Filter>
     <Filter Include="_Framework">
       <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
       <Extensions>cpp;c;cc;cxx;c++;cppm;ixx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
@@ -36,20 +33,11 @@
     <Filter Include="ModelLoaders_소스 파일">
       <UniqueIdentifier>{124f04a6-3d57-4bd0-8656-1dbffee30ce0}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Components_소스 파일">
-      <UniqueIdentifier>{3233f694-5382-49a5-a7fd-8ca134c61ea3}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Shaders_소스 파일">
       <UniqueIdentifier>{a2d2e181-da89-4658-a090-71cfdc20cd03}</UniqueIdentifier>
     </Filter>
     <Filter Include="Shaders_헤더 파일">
       <UniqueIdentifier>{aa6b857a-8f26-44af-b0d7-9f1feecb1286}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="InnerComponents_소스 파일">
-      <UniqueIdentifier>{9f2bdbb1-5f3f-4afe-b33c-d1a8bcc5ff04}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="InnerComponents_헤더 파일">
-      <UniqueIdentifier>{f0591f29-b29a-4f7f-9544-94abde441118}</UniqueIdentifier>
     </Filter>
     <Filter Include="Lights_헤더 파일">
       <UniqueIdentifier>{25a623e2-f038-48c4-9bbe-cac923efbd91}</UniqueIdentifier>
@@ -74,6 +62,18 @@
     </Filter>
     <Filter Include="Editor">
       <UniqueIdentifier>{3b13d140-a13d-4084-91fd-975a6c3a6201}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Components_Inner_소스 파일">
+      <UniqueIdentifier>{9f2bdbb1-5f3f-4afe-b33c-d1a8bcc5ff04}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Components_Inner_헤더 파일">
+      <UniqueIdentifier>{f0591f29-b29a-4f7f-9544-94abde441118}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Components_User_소스 파일">
+      <UniqueIdentifier>{3233f694-5382-49a5-a7fd-8ca134c61ea3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Components_User_헤더 파일">
+      <UniqueIdentifier>{8021df4a-3ea3-4622-a362-c922fb5407c2}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -110,9 +110,6 @@
     <ClCompile Include="ResouceManager.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
-    <ClCompile Include="Component.cpp">
-      <Filter>소스 파일</Filter>
-    </ClCompile>
     <ClCompile Include="MainScene.cpp">
       <Filter>Scenes_소스 파일</Filter>
     </ClCompile>
@@ -123,13 +120,13 @@
       <Filter>Renderers_소스 파일</Filter>
     </ClCompile>
     <ClCompile Include="Floater.cpp">
-      <Filter>Components_소스 파일</Filter>
+      <Filter>Components_User_소스 파일</Filter>
     </ClCompile>
     <ClCompile Include="Orbiter.cpp">
-      <Filter>Components_소스 파일</Filter>
+      <Filter>Components_User_소스 파일</Filter>
     </ClCompile>
     <ClCompile Include="Rotator.cpp">
-      <Filter>Components_소스 파일</Filter>
+      <Filter>Components_User_소스 파일</Filter>
     </ClCompile>
     <ClCompile Include="InputManager.cpp">
       <Filter>소스 파일</Filter>
@@ -192,13 +189,13 @@
       <Filter>소스 파일</Filter>
     </ClCompile>
     <ClCompile Include="FreeCameraController.cpp">
-      <Filter>InnerComponents_소스 파일</Filter>
+      <Filter>Components_Inner_소스 파일</Filter>
     </ClCompile>
     <ClCompile Include="InputController.cpp">
-      <Filter>InnerComponents_소스 파일</Filter>
+      <Filter>Components_Inner_소스 파일</Filter>
     </ClCompile>
     <ClCompile Include="CameraComponent.cpp">
-      <Filter>InnerComponents_소스 파일</Filter>
+      <Filter>Components_Inner_소스 파일</Filter>
     </ClCompile>
     <ClCompile Include="DirectionalLight.cpp">
       <Filter>Lights_소스 파일</Filter>
@@ -246,16 +243,16 @@
       <Filter>소스 파일</Filter>
     </ClCompile>
     <ClCompile Include="PlayerController.cpp">
-      <Filter>Components_소스 파일</Filter>
+      <Filter>Components_User_소스 파일</Filter>
     </ClCompile>
     <ClCompile Include="Physics.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
     <ClCompile Include="Animator.cpp">
-      <Filter>InnerComponents_소스 파일</Filter>
+      <Filter>Components_Inner_소스 파일</Filter>
     </ClCompile>
     <ClCompile Include="CharacterController.cpp">
-      <Filter>InnerComponents_소스 파일</Filter>
+      <Filter>Components_Inner_소스 파일</Filter>
     </ClCompile>
     <ClCompile Include="MeshCollider.cpp">
       <Filter>Colliders_소스 파일</Filter>
@@ -299,6 +296,15 @@
     <ClCompile Include="EditorCamera.cpp">
       <Filter>Editor</Filter>
     </ClCompile>
+    <ClCompile Include="ComponentInspector.cpp">
+      <Filter>Editor</Filter>
+    </ClCompile>
+    <ClCompile Include="Component.cpp">
+      <Filter>Components_Inner_소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="ComponentFactory.cpp">
+      <Filter>Components_Inner_소스 파일</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="inputclass.h">
@@ -334,9 +340,6 @@
     <ClInclude Include="GameObject.h">
       <Filter>헤더 파일</Filter>
     </ClInclude>
-    <ClInclude Include="Component.h">
-      <Filter>헤더 파일</Filter>
-    </ClInclude>
     <ClInclude Include="ResourceManager.h">
       <Filter>헤더 파일</Filter>
     </ClInclude>
@@ -350,13 +353,13 @@
       <Filter>Renderers_헤더 파일</Filter>
     </ClInclude>
     <ClInclude Include="Orbiter.h">
-      <Filter>Components_헤더 파일</Filter>
+      <Filter>Components_User_헤더 파일</Filter>
     </ClInclude>
     <ClInclude Include="Rotator.h">
-      <Filter>Components_헤더 파일</Filter>
+      <Filter>Components_User_헤더 파일</Filter>
     </ClInclude>
     <ClInclude Include="Floater.h">
-      <Filter>Components_헤더 파일</Filter>
+      <Filter>Components_User_헤더 파일</Filter>
     </ClInclude>
     <ClInclude Include="InputManager.h">
       <Filter>헤더 파일</Filter>
@@ -428,13 +431,13 @@
       <Filter>헤더 파일</Filter>
     </ClInclude>
     <ClInclude Include="FreeCameraController.h">
-      <Filter>InnerComponents_헤더 파일</Filter>
+      <Filter>Components_Inner_헤더 파일</Filter>
     </ClInclude>
     <ClInclude Include="InputController.h">
-      <Filter>InnerComponents_헤더 파일</Filter>
+      <Filter>Components_Inner_헤더 파일</Filter>
     </ClInclude>
     <ClInclude Include="CameraComponent.h">
-      <Filter>InnerComponents_헤더 파일</Filter>
+      <Filter>Components_Inner_헤더 파일</Filter>
     </ClInclude>
     <ClInclude Include="DirectionalLight.h">
       <Filter>Lights_헤더 파일</Filter>
@@ -491,7 +494,7 @@
       <Filter>헤더 파일</Filter>
     </ClInclude>
     <ClInclude Include="PlayerController.h">
-      <Filter>Components_헤더 파일</Filter>
+      <Filter>Components_User_헤더 파일</Filter>
     </ClInclude>
     <ClInclude Include="RenderSettings.h">
       <Filter>Renderers_헤더 파일</Filter>
@@ -506,10 +509,10 @@
       <Filter>헤더 파일</Filter>
     </ClInclude>
     <ClInclude Include="Animator.h">
-      <Filter>InnerComponents_헤더 파일</Filter>
+      <Filter>Components_Inner_헤더 파일</Filter>
     </ClInclude>
     <ClInclude Include="CharacterController.h">
-      <Filter>InnerComponents_헤더 파일</Filter>
+      <Filter>Components_Inner_헤더 파일</Filter>
     </ClInclude>
     <ClInclude Include="MeshCollider.h">
       <Filter>Colliders_헤더 파일</Filter>
@@ -558,6 +561,18 @@
     </ClInclude>
     <ClInclude Include="EditorCamera.h">
       <Filter>Editor</Filter>
+    </ClInclude>
+    <ClInclude Include="ComponentInspector.h">
+      <Filter>Editor</Filter>
+    </ClInclude>
+    <ClInclude Include="PropertyList.h">
+      <Filter>Editor</Filter>
+    </ClInclude>
+    <ClInclude Include="Component.h">
+      <Filter>Components_Inner_헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="ComponentFactory.h">
+      <Filter>Components_Inner_헤더 파일</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

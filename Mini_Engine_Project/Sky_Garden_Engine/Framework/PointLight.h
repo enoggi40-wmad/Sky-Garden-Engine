@@ -19,7 +19,7 @@ public:
 	void SetAttenuation(const DirectX::XMFLOAT3& attenuation);
 	DirectX::XMFLOAT3 GetAttenuation() const;
 
-	
+	void GetProperties(PropertyList& props) override;
 	
 
 private:

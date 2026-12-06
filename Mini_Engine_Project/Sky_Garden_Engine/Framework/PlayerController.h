@@ -33,6 +33,8 @@ public:
 
     void SetCamera(const Transform* cameraTransform) { m_Camera = cameraTransform; }
 
+	void GetProperties(PropertyList& props) override;
+
 private:
     const Transform* m_Camera;
 

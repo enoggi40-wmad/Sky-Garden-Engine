@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Component.h"
+#include "PropertyList.h"
 
 class AudioClip;
 
@@ -32,6 +33,10 @@ public:
     void SetPlayOnStart(bool playOnStart) { m_PlayOnStart = playOnStart; }
 
     bool IsLoaded() const;
+    
+    void GetProperties(PropertyList& props) override;
+
+	void OnValidate() override;
 
 private:
     AudioClip* m_Clip;

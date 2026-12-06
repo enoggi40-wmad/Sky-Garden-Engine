@@ -7,12 +7,15 @@
 #include <d3d11.h>
 #include <cstdint>
 #include <algorithm>
+#include <cstring>
 
 #include "DirectInputClass.h"
 #include "RenderTexture.h"
 
 #include "Scene.h"
 #include "GameObject.h"
+#include "ComponentInspector.h"
+#include "ComponentFactory.h"
 
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
@@ -176,8 +179,9 @@ void EditorUI::Render()
         DrawDockSpace();
         DrawGameView();
         DrawSceneView();
+
         DrawHierarchy();
-        DrawPlaceholderWindows();
+        DrawInspector();   // Hierarchy 다음: 삭제가 적용된 뒤라 m_Selected가 안전
 
         if (m_ShowDemoWindow)
         {
@@ -450,11 +454,153 @@ void EditorUI::DrawTextureFit(RenderTexture* texture)
     drawList->AddCallback(ImGui::GetPlatformIO().DrawCallback_ResetRenderState, nullptr);
 }
 
-void EditorUI::DrawPlaceholderWindows()
+// 쿼터니언 4개 값이 완전히 같은지 (캐시가 아직 유효한지 확인용)
+static bool SameRotation(const DirectX::XMFLOAT4& a, const DirectX::XMFLOAT4& b)
+{
+    return a.x == b.x && a.y == b.y && a.z == b.z && a.w == b.w;
+}
+
+void EditorUI::DrawInspector()
 {
     ImGui::Begin("Inspector");
-    ImGui::TextDisabled("Step 8");
+
+    GameObject* selected = m_Selected;
+
+    if (!selected)
+    {
+        m_InspectorTarget = nullptr;
+        ImGui::TextDisabled("No object selected");
+        ImGui::End();
+        return;
+    }
+
+    // 선택이 바뀌었으면 이름 칸, 회전 캐시를 새로 채움
+    if (selected != m_InspectorTarget)
+    {
+        m_InspectorTarget = selected;
+
+        strncpy_s(m_NameBuffer, selected->GetName().c_str(), _TRUNCATE);
+
+        m_EulerCache = selected->transform.GetLocalEulerAngles();
+        m_EulerSourceRotation = selected->transform.GetLocalRotation();
+    }
+
+    // 이름: Enter를 눌러야 적용
+    // m_SelectedName은 일부러 안 바꿈 -> Stop하면 코드의 원래 이름으로 다시 만들어지므로
+    // 원래 이름으로 찾아야 선택이 유지됨
+    if (ImGui::InputText("Name", m_NameBuffer, sizeof(m_NameBuffer), ImGuiInputTextFlags_EnterReturnsTrue))
+    {
+        if (m_NameBuffer[0] != '\0')
+        {
+            selected->SetName(m_NameBuffer);
+        }
+    }
+
+    ImGui::Separator();
+
+    DrawTransformInspector(selected);
+
+
+    // 컴포넌트마다 접을 수 있는 칸 하나
+    Scene* scene = m_SceneManager ? m_SceneManager->GetCurrentScene() : nullptr;
+
+    for (Component* component : selected->GetComponents())
+    {
+        // 같은 타입 컴포넌트가 두 개여도 ImGui가 구분하도록 포인터를 ID로
+        ImGui::PushID(component);
+
+        std::string typeName = ComponentInspector::GetTypeName(component);
+
+        bool open = ImGui::CollapsingHeader(typeName.c_str(), ImGuiTreeNodeFlags_DefaultOpen);
+
+        // 칸 제목 우클릭 -> Remove (지금 목록을 도는 중이라 예약만)
+        if (ImGui::BeginPopupContextItem())
+        {
+            if (ImGui::MenuItem("Remove Component"))
+            {
+                m_PendingRemoveComponent = component;
+            }
+
+            ImGui::EndPopup();
+        }
+
+        if (open)
+        {
+            ComponentInspector::Draw(component, scene);
+        }
+
+        ImGui::PopID();
+    }
+
+    // 목록을 다 그린 뒤 실제로 지움
+    if (m_PendingRemoveComponent)
+    {
+        selected->RemoveComponent(m_PendingRemoveComponent);
+        m_PendingRemoveComponent = nullptr;
+    }
+
+    // Add Component : 팩토리에 등록된 이름 목록
+    ImGui::Separator();
+
+    if (ImGui::Button("Add Component", ImVec2(-1.0f, 0.0f)))
+    {
+        ImGui::OpenPopup("AddComponentPopup");
+    }
+
+    if (ImGui::BeginPopup("AddComponentPopup"))
+    {
+        for (const std::string& name : ComponentFactory::GetNames())
+        {
+            if (ImGui::MenuItem(name.c_str()))
+            {
+                // AddComponent -> NotifyComponentAdded -> OnComponentAdded (6단계)
+                ComponentFactory::Create(name, selected);
+            }
+        }
+
+        ImGui::EndPopup();
+    }
+
     ImGui::End();
+}
+
+void EditorUI::DrawTransformInspector(GameObject* gameObject)
+{
+    if (!ImGui::CollapsingHeader("Transform", ImGuiTreeNodeFlags_DefaultOpen))
+        return;
+
+    Transform& transform = gameObject->transform;
+
+    // 위치: 부모 기준 로컬 값 (Unity Inspector와 같음)
+    XMFLOAT3 position = transform.GetLocalPosition();
+
+    if (ImGui::DragFloat3("Position", &position.x, 0.1f))
+    {
+        transform.SetLocalPosition(position);
+    }
+
+    // 회전: 게임 코드가 회전을 바꿨으면(Play 중 등) 그때만 캐시를 다시 계산
+    XMFLOAT4 rotation = transform.GetLocalRotation();
+
+    if (!SameRotation(rotation, m_EulerSourceRotation))
+    {
+        m_EulerCache = transform.GetLocalEulerAngles();
+        m_EulerSourceRotation = rotation;
+    }
+
+    // 드래그는 캐시를 바꾸고, 그 값으로 쿼터니언을 만듦 (반대 방향 변환을 안 하니까 숫자가 안 튐)
+    if (ImGui::DragFloat3("Rotation", &m_EulerCache.x, 0.5f))
+    {
+        transform.SetLocalEulerAngles(m_EulerCache);
+        m_EulerSourceRotation = transform.GetLocalRotation();
+    }
+
+    XMFLOAT3 scale = transform.GetLocalScale();
+
+    if (ImGui::DragFloat3("Scale", &scale.x, 0.01f))
+    {
+        transform.SetLocalScale(scale);
+    }
 }
 
 void EditorUI::Select(GameObject* gameObject)
@@ -478,6 +624,7 @@ void EditorUI::RefreshSelection()
     // 예전 씬의 오브젝트는 이미 delete됨 -> 포인터는 버리고 이름으로 다시 찾기
     // Stop 후에는 같은 이름의 새 오브젝트가 다시 선택돼서 선택이 유지되는 것처럼 보임
     m_Selected = nullptr;
+    m_InspectorTarget = nullptr;   // 새 오브젝트가 우연히 같은 주소일 수 있으니 강제로 새로 채우게
 
     if (!m_SelectedName.empty())
     {
@@ -580,10 +727,26 @@ void EditorUI::DrawGameObjectNode(GameObject* gameObject)
     // 이름이 같은 오브젝트가 있어도 ImGui가 구분하도록 포인터를 ID로 사용
     bool open = ImGui::TreeNodeEx((void*)gameObject, flags, "%s", gameObject->GetName().c_str());
 
-    // 화살표 클릭(펼치기)은 선택으로 치지 않음
+    // 선택은 누를 때가 아니라 "뗄 때"
+    // 누를 때 선택하면, 다른 오브젝트를 Inspector 칸(Orbiter Center 등)으로
+    // 끌어오려는 순간 Inspector가 그 오브젝트로 바뀌어 버림
+    // 1. 누름 : 어떤 노드를 눌렀는지만 기억 (화살표 클릭은 제외)
     if (ImGui::IsItemClicked() && !ImGui::IsItemToggledOpen())
     {
-        Select(gameObject);
+        m_PressedNode = gameObject;
+    }
+
+    // 2. 뗌 : 누른 노드 위에서 떼고, 끌지 않았을 때만 선택
+    if (ImGui::IsMouseReleased(ImGuiMouseButton_Left) &&
+        m_PressedNode == gameObject &&
+        ImGui::IsItemHovered())
+    {
+        ImVec2 drag = ImGui::GetMouseDragDelta(ImGuiMouseButton_Left);
+
+        if (drag.x == 0.0f && drag.y == 0.0f)
+            Select(gameObject);
+
+        m_PressedNode = nullptr;
     }
 
     // 우클릭 메뉴

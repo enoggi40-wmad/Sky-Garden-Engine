@@ -1,6 +1,7 @@
-
 #include "Floater.h"
 #include "GameObject.h"
+#include "ComponentFactory.h"
+#include "PropertyList.h"
 
 #include <cmath>
 
@@ -38,3 +39,11 @@ void Floater::Update(float deltaTime)
     // Transform¿¡ Àû¿ë
     gameObject->transform.SetLocalPosition(position);
 }
+
+void Floater::GetProperties(PropertyList& props)
+{
+    props.Float("Amplitude", &m_Amplitude, 0.1f);
+    props.Float("Speed", &m_Speed, 0.05f);
+}
+
+REGISTER_COMPONENT(Floater);

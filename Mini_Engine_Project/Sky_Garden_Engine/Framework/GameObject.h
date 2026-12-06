@@ -49,6 +49,12 @@ public:
     // 이름 반환
     std::string GetName() const;
 
+    void SetName(const std::string& newName) { name = newName; }
+
+
+    // 이 오브젝트가 들어 있는 Scene (아직 AddGameObject 전이면 nullptr)
+    Scene* GetScene() const { return m_Scene; }
+
     // 원하는 타입의 Component를 찾아서 반환
     template<typename T>
     T* GetComponent()
@@ -81,6 +87,12 @@ public:
 
     // 자식 목록 (읽기 전용, 에디터 Hierarchy용)
     const std::vector<GameObject*>& GetChildren() const { return m_Children; }
+
+    // 붙어 있는 컴포넌트 목록 (읽기 전용, 에디터 Inspector용)
+    const std::vector<Component*>& GetComponents() const { return components; }
+
+    // 컴포넌트 하나를 떼고 삭제 (Scene에 알린 뒤 delete)
+    bool RemoveComponent(Component* component);
     
 
     // 부모 설정. 연결할 수 없으면 false 반환

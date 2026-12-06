@@ -43,23 +43,33 @@ void SakuraScene::Update(float deltaTime)
     // 기존 GameObject / Component들의 Update 실행
     Scene::Update(deltaTime);
 
-    // 1번 키 : MainCamera
+    // 1, 2, 3번 키 : 카메라 전환
+    // 누를 때마다 이름으로 찾음. 지워졌으면 nullptr이라 아무 일도 안 생김
+    CameraComponent* camera = nullptr;
+
     if (GetAsyncKeyState('1') & 0x8000)
-    {
-        SetActiveCamera(m_MainCamera);
-    }
+        camera = FindCamera("MainCamera");
 
-    // 2번 키 : CutsceneCamera
     if (GetAsyncKeyState('2') & 0x8000)
+        camera = FindCamera("CutsceneCamera");
+
+    if (GetAsyncKeyState('3') & 0x8000)
+        camera = FindCamera("PlayerCamera");
+
+    if (camera)
+        SetActiveCamera(camera);
+}
+
+// 이 씬에서 objectName인 오브젝트의 CameraComponent (없으면 nullptr)
+CameraComponent* SakuraScene::FindCamera(const char* objectName) const
+{
+    for (GameObject* object : GetGameObjects())
     {
-        SetActiveCamera(m_CutsceneCamera);
+        if (object->GetName() == objectName)
+            return object->GetComponent<CameraComponent>();
     }
 
-    // 3번 키 : PlayerCamera
-    if ((GetAsyncKeyState('3') & 0x8000) && m_PlayerCamera)
-    {
-        SetActiveCamera(m_PlayerCamera);
-    }
+    return nullptr;
 }
 
 void SakuraScene::Initialize(ResourceManager* resourceManager)
@@ -136,12 +146,12 @@ void SakuraScene::Initialize(ResourceManager* resourceManager)
         0.0f, 0.0f, 0.0f
         });
 
-    m_MainCamera =
+    CameraComponent* mainCameraComponent =
         mainCamera->AddComponent<CameraComponent>();
     mainCamera->AddComponent<FreeCameraController>();
 
 
-    SetActiveCamera(m_MainCamera);
+    SetActiveCamera(mainCameraComponent);
 
     AddGameObject(mainCamera);
 
@@ -160,8 +170,7 @@ void SakuraScene::Initialize(ResourceManager* resourceManager)
         30.0f, 47.0f, 0.0f
         });
 
-    m_CutsceneCamera =
-        cutsceneCamera->AddComponent<CameraComponent>();
+    cutsceneCamera->AddComponent<CameraComponent>();
     cutsceneCamera->AddComponent<FreeCameraController>();
 
     AddGameObject(cutsceneCamera);
@@ -242,7 +251,7 @@ void SakuraScene::Initialize(ResourceManager* resourceManager)
         playerCamera->transform.SetWorldPosition({ 0.0f, 70.0f, -150.0f });
         playerCamera->transform.SetLocalEulerAngles({ 15.0f, 0.0f, 0.0f });   // 살짝 내려다봄
 
-        m_PlayerCamera = playerCamera->AddComponent<CameraComponent>();
+        playerCamera->AddComponent<CameraComponent>();
 
         playerCamera->SetParent(player, true);   // 월드 위치 유지하며 자식으로
         AddGameObject(playerCamera);

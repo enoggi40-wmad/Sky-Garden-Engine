@@ -1,6 +1,8 @@
 #include "Orbiter.h"
 #include "GameObject.h"
 #include "Transform.h"
+#include "PropertyList.h"
+#include "ComponentFactory.h"
 
 using namespace DirectX;
 
@@ -32,3 +34,12 @@ void Orbiter::Update(float deltaTime)
         m_Angle
     );
 }
+
+void Orbiter::GetProperties(PropertyList& props)
+{
+    props.Object("Center", &m_Center);
+    props.Float("Radius", &m_Radius, 0.5f, 0.0f, 10000.0f);
+    props.Float("Speed", &m_Speed, 0.05f);
+}
+
+REGISTER_COMPONENT(Orbiter);

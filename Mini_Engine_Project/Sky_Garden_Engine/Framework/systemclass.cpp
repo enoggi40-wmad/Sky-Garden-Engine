@@ -320,8 +320,8 @@ void SystemClass::InitializeWindows(int& screenWidth, int& screenHeight)
     {
         // 에디터: 패널 놓을 공간이 필요해서 크게
         // 게임(PA3 제출): 기존 800x600 그대로
-        screenWidth = EDITOR_ENABLED ? 1600 : 800;
-        screenHeight = EDITOR_ENABLED ? 900 : 600;
+        screenWidth = EDITOR_ENABLED ? 1280 : 800;
+        screenHeight = EDITOR_ENABLED ? 720 : 600;
 
         // Place the window in the middle of the screen.
         posX = (GetSystemMetrics(SM_CXSCREEN) - screenWidth) / 2;

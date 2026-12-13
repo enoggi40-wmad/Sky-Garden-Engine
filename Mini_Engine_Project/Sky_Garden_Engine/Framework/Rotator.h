@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Component.h"
+#include <DirectXMath.h>
 
 class Rotator : public Component
 {
@@ -31,4 +32,5 @@ public:
 
 private:
     float speed;
+	DirectX::XMFLOAT3 m_Axis = { 0.0f, 1.0f, 0.0f };
 };

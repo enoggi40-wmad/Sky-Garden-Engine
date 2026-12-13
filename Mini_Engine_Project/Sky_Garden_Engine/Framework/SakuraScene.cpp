@@ -1022,7 +1022,7 @@ void SakuraScene::Initialize(ResourceManager* resourceManager)
 
     sakuratreeMaterial->SetDiffuseTexture(
         resourceManager->LoadTexture(
-            "SakuraTreeTexture",
+            "SakuraFbxTreeTexture",
             L"./data/Sakura/Sakura_Tree.dds"
         )
     );

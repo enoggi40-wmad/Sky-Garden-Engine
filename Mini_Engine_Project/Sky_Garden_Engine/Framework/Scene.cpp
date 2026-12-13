@@ -109,7 +109,7 @@ void Scene::SetRendererTransparent(Renderer* renderer, bool transparent)
 
     // 목록은 등록 순간의 IsTransparent()로 정해지므로
     // 빼고 -> 값 바꾸고 -> 다시 넣어야 새 목록으로 들어감
-    m_RendererManager->RemoveRenderer(renderer);
+    m_RendererManager->UnregisterRenderer(renderer);
     renderer->SetTransparent(transparent);
     m_RendererManager->AddRenderer(renderer);
 }
@@ -157,7 +157,7 @@ void Scene::OnComponentRemoved(Component* component)
 
     if (renderer)
     {
-        m_RendererManager->RemoveRenderer(renderer);
+        m_RendererManager->UnregisterRenderer(renderer);
     }
 
 

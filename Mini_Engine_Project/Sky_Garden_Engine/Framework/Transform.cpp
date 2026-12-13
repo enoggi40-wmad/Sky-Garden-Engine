@@ -4,218 +4,6 @@
 
 bool Transform::s_UseDirtyFlag = true;
 
-// 자신의 로컬 행렬에 부모의 월드 행렬을 곱해 최종 월드 행렬 계산
-XMMATRIX Transform::GetWorldMatrix() const
-{
-    XMMATRIX parentWorldMatrix = XMMatrixIdentity();
-    unsigned long long parentVersion = 0;
-
-    // 부모의 월드 행렬과 버전 확인
-    if (m_Parent)
-    {
-        parentWorldMatrix = m_Parent->GetWorldMatrix();
-        parentVersion = m_Parent->m_WorldVersion;
-    }
-
-    // 부모가 다른 오브젝트로 바뀌었거나, 
-    // 부모의 행렬이 이전에 계산했을 때와 달라졌는가?
-    bool parentChanged =
-        (m_CachedParent != m_Parent) ||
-        (m_CachedParentVersion != parentVersion);
-
-    // 자신과 부모 모두 변경되지 않았다면 캐시 재사용
-    if (!m_WorldDirty && !parentChanged && s_UseDirtyFlag)
-    {
-        return m_CachedWorldMatrix;
-    }
-
-    // 월드 행렬 재계산
-    m_CachedWorldMatrix =
-        GetLocalMatrix() * parentWorldMatrix;
-
-    // 계산 완료
-    m_WorldDirty = false;
-
-    // 현재 부모 정보 저장
-    m_CachedParent = m_Parent;
-    m_CachedParentVersion = parentVersion;
-
-    // 월드 행렬 버전 갱신
-    ++m_WorldVersion;
-
-    return m_CachedWorldMatrix;
-}
-
-
-bool Transform::SetWorldMatrix(const XMMATRIX& worldMatrix)
-{
-    // 부모가 없으면 월드 행렬이 곧 로컬 행렬
-    if (!m_Parent)
-    {
-        return TrySetLocalMatrix(worldMatrix);
-    }
-
-    // 부모의 월드 행렬 가져오기
-    XMMATRIX parentWorldMatrix =
-        m_Parent->GetWorldMatrix();
-
-    // 부모 행렬의 행렬식 검사
-    float determinant =
-        XMVectorGetX(
-            XMMatrixDeterminant(parentWorldMatrix)
-        );
-
-    // 역행렬을 구할 수 없으면 실패
-    if (!std::isfinite(determinant) ||
-        std::fabs(determinant) < 0.000001f)
-    {
-        return false;
-    }
-
-    // 부모의 월드 변환을 제거해서 로컬 행렬 계산
-    XMMATRIX localMatrix =
-        worldMatrix *
-        XMMatrixInverse(nullptr, parentWorldMatrix);
-
-    // 로컬 행렬을 위치, 회전, 크기로 분해해서 저장
-    return TrySetLocalMatrix(localMatrix);
-}
-
-
-// 자신의 로컬 위치, 회전, 크기로 부모 기준 변환 행렬 생성
-XMMATRIX Transform::GetLocalMatrix() const
-{
-	// 캐시된 로컬 행렬이 유효하면 재계산하지 않고 반환
-    // 전에 계산해 둔 로컬 행렬이 지금도 그대로 쓸 수 있다면, 
-    // 다시 계산하지 말고 저장된 행렬을 가져옴
-    if (!m_LocalDirty && s_UseDirtyFlag)
-    {
-        return m_CachedLocalMatrix;
-    }
-
-    // 로컬 크기 행렬 생성
-    XMMATRIX scaleMatrix =
-        XMMatrixScaling(
-            m_LocalScale.x,
-            m_LocalScale.y,
-            m_LocalScale.z
-        );
-
-    // 로컬 회전 행렬 생성
-    // 주소 연산자 사용 - 포인터 변수를 따로 만들 필요 없음
-    XMMATRIX rotationMatrix =
-        XMMatrixRotationQuaternion(
-            XMLoadFloat4(&m_LocalRotation)
-        );
-
-    // 로컬 위치 행렬 생성
-    XMMATRIX translationMatrix =
-        XMMatrixTranslation(
-            m_LocalPosition.x,
-            m_LocalPosition.y,
-            m_LocalPosition.z
-        );
-
-    // 계산 결과 저장
-    m_CachedLocalMatrix =
-        scaleMatrix * rotationMatrix * translationMatrix;
-
-    // 계산 완료
-    m_LocalDirty = false;
-
-    return m_CachedLocalMatrix;
-}
-
-// 전달받은 행렬을 위치, 회전, 크기로 분해해서 Transform에 저장
-bool Transform::TrySetLocalMatrix(const XMMATRIX& matrix)
-{
-    XMVECTOR scaleVector;
-    XMVECTOR rotationQuaternion;
-    XMVECTOR positionVector;
-
-    // 1. 행렬을 Scale, Rotation, Position으로 분해
-    if (!XMMatrixDecompose(
-        &scaleVector,
-        &rotationQuaternion,
-        &positionVector,
-        matrix))
-    {
-        return false;
-    }
-
-    XMFLOAT3 newScale;
-    XMFLOAT3 newPosition;
-    XMFLOAT4 newRotation;
-
-    // 2. Scale과 Position 저장
-    XMStoreFloat3(&newScale, scaleVector);
-    XMStoreFloat3(&newPosition, positionVector);
-
-    // 3. Quaternion 정규화 후 저장
-    XMStoreFloat4(
-        &newRotation,
-        XMQuaternionNormalize(rotationQuaternion)
-    );
-
-    // 4. 분해한 값으로 행렬 재생성
-    XMMATRIX rebuiltMatrix =
-        XMMatrixScaling(
-            newScale.x,
-            newScale.y,
-            newScale.z
-        ) *
-        XMMatrixRotationQuaternion(
-            XMLoadFloat4(&newRotation)
-        ) *
-        XMMatrixTranslation(
-            newPosition.x,
-            newPosition.y,
-            newPosition.z
-        );
-
-    XMFLOAT4X4 original;
-    XMFLOAT4X4 rebuilt;
-
-    XMStoreFloat4x4(&original, matrix);
-    XMStoreFloat4x4(&rebuilt, rebuiltMatrix);
-
-    // 5. 원래 행렬과 복원한 행렬 비교
-    for (int row = 0; row < 4; row++)
-    {
-        for (int column = 0; column < 4; column++)
-        {
-            float value = original.m[row][column];
-            float restored = rebuilt.m[row][column];
-
-            // 유효하지 않은 값 검사
-            if (!std::isfinite(value) ||
-                !std::isfinite(restored))
-            {
-                return false;
-            }
-
-            // 부동소수점 오차 허용
-            float tolerance =
-                0.0001f * (1.0f + std::fabs(value));
-
-            if (std::fabs(value - restored) > tolerance)
-            {
-                return false;
-            }
-        }
-    }
-
-    // 6. 검증 성공 시에만 Transform에 적용
-    m_LocalPosition = newPosition;
-    m_LocalRotation = newRotation;
-    m_LocalScale = newScale;
-
-    m_LocalDirty = true;
-    m_WorldDirty = true;
-
-    return true;
-}
-
 // 부모 변환까지 적용한 월드 위치 반환
 XMFLOAT3 Transform::GetWorldPosition() const
 {
@@ -608,6 +396,225 @@ XMFLOAT3 Transform::GetLocalEulerAngles() const
 
     return { XMConvertToDegrees(pitch), XMConvertToDegrees(yaw), XMConvertToDegrees(roll) };
 }
+
+// 자신의 로컬 행렬에 부모의 월드 행렬을 곱해 최종 월드 행렬 계산
+XMMATRIX Transform::GetWorldMatrix() const
+{
+	// 최초의 월드 행렬 계산 시, 부모가 없으면 단위 행렬 반환
+    XMMATRIX parentWorldMatrix = XMMatrixIdentity();
+    unsigned long long parentVersion = 0;
+
+    // 부모의 월드 행렬과 버전 확인
+    if (m_Parent)
+    {
+        parentWorldMatrix = m_Parent->GetWorldMatrix();
+        parentVersion = m_Parent->m_WorldVersion;
+    }
+
+    // 부모가 다른 오브젝트로 바뀌었거나, 
+    // 부모의 행렬이 이전에 계산했을 때와 달라졌는가?
+    bool parentChanged =
+        (m_CachedParent != m_Parent) ||
+        (m_CachedParentVersion != parentVersion);
+
+    // 자신과 부모 모두 변경되지 않았다면 캐시 재사용
+    if (!m_WorldDirty && !parentChanged && s_UseDirtyFlag)
+    {
+        return m_CachedWorldMatrix;
+    }
+
+    // 월드 행렬 재계산
+    m_CachedWorldMatrix =
+        GetLocalMatrix() * parentWorldMatrix;
+
+    // 계산 완료
+    m_WorldDirty = false;
+
+    // 현재 부모 정보 저장
+    m_CachedParent = m_Parent;
+    m_CachedParentVersion = parentVersion;
+
+    // 월드 행렬 버전 갱신
+    ++m_WorldVersion;
+
+    return m_CachedWorldMatrix;
+}
+
+
+bool Transform::SetWorldMatrix(const XMMATRIX& worldMatrix)
+{
+    // 부모가 없으면 월드 행렬이 곧 로컬 행렬
+    if (!m_Parent)
+    {
+        return TrySetLocalMatrix(worldMatrix);
+    }
+
+    // 부모의 월드 행렬 가져오기
+    XMMATRIX parentWorldMatrix =
+        m_Parent->GetWorldMatrix();
+
+    // 부모 행렬의 행렬식 검사
+    float determinant =
+        XMVectorGetX(
+            XMMatrixDeterminant(parentWorldMatrix)
+        );
+
+    // 역행렬을 구할 수 없으면 실패
+    if (!std::isfinite(determinant) ||
+        std::fabs(determinant) < 0.000001f)
+    {
+        return false;
+    }
+
+    // 부모의 월드 변환을 제거해서 로컬 행렬 계산
+    XMMATRIX localMatrix =
+        worldMatrix *
+        XMMatrixInverse(nullptr, parentWorldMatrix);
+
+    // 로컬 행렬을 위치, 회전, 크기로 분해해서 저장
+    return TrySetLocalMatrix(localMatrix);
+}
+
+
+// 자신의 로컬 위치, 회전, 크기로 부모 기준 변환 행렬 생성
+XMMATRIX Transform::GetLocalMatrix() const
+{
+	// 캐시된 로컬 행렬이 유효하면 재계산하지 않고 반환
+    // 전에 계산해 둔 로컬 행렬이 지금도 그대로 쓸 수 있다면, 
+    // 다시 계산하지 말고 저장된 행렬을 가져옴
+    if (!m_LocalDirty && s_UseDirtyFlag)
+    {
+        return m_CachedLocalMatrix;
+    }
+
+    // 로컬 크기 행렬 생성
+    XMMATRIX scaleMatrix =
+        XMMatrixScaling(
+            m_LocalScale.x,
+            m_LocalScale.y,
+            m_LocalScale.z
+        );
+
+    // 로컬 회전 행렬 생성
+    // 주소 연산자 사용 - 포인터 변수를 따로 만들 필요 없음
+    XMMATRIX rotationMatrix =
+        XMMatrixRotationQuaternion(
+            XMLoadFloat4(&m_LocalRotation)
+        );
+
+    // 로컬 위치 행렬 생성
+    XMMATRIX translationMatrix =
+        XMMatrixTranslation(
+            m_LocalPosition.x,
+            m_LocalPosition.y,
+            m_LocalPosition.z
+        );
+
+    // 계산 결과 저장
+    m_CachedLocalMatrix =
+        scaleMatrix * rotationMatrix * translationMatrix;
+
+    // 계산 완료
+    m_LocalDirty = false;
+
+    return m_CachedLocalMatrix;
+}
+
+// 전달받은 행렬을 위치, 회전, 크기로 분해해서 Transform에 저장
+bool Transform::TrySetLocalMatrix(const XMMATRIX& matrix)
+{
+    XMVECTOR scaleVector;
+    XMVECTOR rotationQuaternion;
+    XMVECTOR positionVector;
+
+    // 1. 행렬을 Scale, Rotation, Position으로 분해
+    if (!XMMatrixDecompose(
+        &scaleVector,
+        &rotationQuaternion,
+        &positionVector,
+        matrix))
+    {
+        return false;
+    }
+
+    XMFLOAT3 newScale;
+    XMFLOAT3 newPosition;
+    // 회전을 쿼터니언으로 저장
+    XMFLOAT4 newRotation;
+
+    // 2. Scale과 Position 저장
+    XMStoreFloat3(&newScale, scaleVector);
+    XMStoreFloat3(&newPosition, positionVector);
+
+    // 3. Quaternion 정규화 후 저장
+    XMStoreFloat4(
+        &newRotation,
+		XMQuaternionNormalize(rotationQuaternion) // 부동소수점 오차로 인해 정규화되지 않은 쿼터니언이 들어올 수 있으므로 정규화 후 저장
+    );
+
+    // 4. 분해한 값으로 행렬 재생성
+    XMMATRIX rebuiltMatrix =
+        XMMatrixScaling(
+            newScale.x,
+            newScale.y,
+            newScale.z
+        ) *
+        XMMatrixRotationQuaternion(
+            XMLoadFloat4(&newRotation)
+        ) *
+        XMMatrixTranslation(
+            newPosition.x,
+            newPosition.y,
+            newPosition.z
+        );
+
+    XMFLOAT4X4 original;
+    XMFLOAT4X4 rebuilt;
+
+    XMStoreFloat4x4(&original, matrix);
+    XMStoreFloat4x4(&rebuilt, rebuiltMatrix);
+
+    // 5. 원래 행렬과 복원한 행렬 비교
+    for (int row = 0; row < 4; row++)
+    {
+        for (int column = 0; column < 4; column++)
+        {
+            float value = original.m[row][column];
+            float restored = rebuilt.m[row][column];
+
+			// 무한대 및 NaN 값이 있으면 실패
+            if (!std::isfinite(value) ||
+                !std::isfinite(restored))
+            {
+                return false;
+            }
+
+            // 부동소수점 오차 허용
+			// 1/3 = 0.3333... 이므로 0.0001 정도의 오차 허용
+			// fabs(절댓값)으로 음수값도 양수로 바꿔서 오차 계산
+            float tolerance =
+                0.0001f * (1.0f + std::fabs(value));
+
+			// 원래 값과 복원한 값의 차이가 허용 오차보다 크면 실패
+            if (std::fabs(value - restored) > tolerance)
+            {
+                return false;
+            }
+        }
+    }
+
+    // 6. 검증 성공 시에만 Transform에 적용
+    m_LocalPosition = newPosition;
+    m_LocalRotation = newRotation;
+    m_LocalScale = newScale;
+
+    m_LocalDirty = true;
+    m_WorldDirty = true;
+
+    return true;
+}
+
+
 
 
 XMFLOAT3 Transform::Forward() const

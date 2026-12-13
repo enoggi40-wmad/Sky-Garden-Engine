@@ -27,10 +27,11 @@ public:
 
             
     // GameObject에 Component를 추가
-
     template<typename T, typename... Args>
     T* AddComponent(Args&&... args)
     {
+        // T가 Component를 상속받는지 확인 
+        // T가 Component를 상속받지 않으면 오류메세지 뜸
         static_assert(std::is_base_of_v<Component, T>,
             "T must inherit from Component");
 
@@ -43,17 +44,6 @@ public:
 
         return component;
     }
-
-
-
-    // 이름 반환
-    std::string GetName() const;
-
-    void SetName(const std::string& newName) { name = newName; }
-
-
-    // 이 오브젝트가 들어 있는 Scene (아직 AddGameObject 전이면 nullptr)
-    Scene* GetScene() const { return m_Scene; }
 
     // 원하는 타입의 Component를 찾아서 반환
     template<typename T>
@@ -82,19 +72,26 @@ public:
         return nullptr;
     }
 
+    // 붙어 있는 컴포넌트 목록 (읽기 전용, 에디터 Inspector용)
+    const std::vector<Component*>& GetComponents() const { return components; }
+
+    // 컴포넌트 하나를 떼고 삭제 (Scene에 알린 뒤 delete)
+    bool RemoveComponent(Component* component);
+
 	// 부모 GameObject 반환
     GameObject* GetParent() const;
 
     // 자식 목록 (읽기 전용, 에디터 Hierarchy용)
     const std::vector<GameObject*>& GetChildren() const { return m_Children; }
 
-    // 붙어 있는 컴포넌트 목록 (읽기 전용, 에디터 Inspector용)
-    const std::vector<Component*>& GetComponents() const { return components; }
+    // 이름 반환
+    std::string GetName() const;
 
-    // 컴포넌트 하나를 떼고 삭제 (Scene에 알린 뒤 delete)
-    bool RemoveComponent(Component* component);
+    void SetName(const std::string& newName) { name = newName; }
+
+    // 이 오브젝트가 들어 있는 Scene (아직 AddGameObject 전이면 nullptr)
+    Scene* GetScene() const { return m_Scene; }
     
-
     // 부모 설정. 연결할 수 없으면 false 반환
     bool SetParent(
         GameObject* newParent,

@@ -102,8 +102,8 @@ bool SceneManager::Initialize(
 {
     m_ResourceManager = resourceManager;
 	
-    LoadScene(SceneType::Title);
-    //LoadScene(SceneType::Main);
+    //LoadScene(SceneType::Title);
+    LoadScene(SceneType::Main);
     //LoadScene(SceneType::Sakura);
 
     return true;

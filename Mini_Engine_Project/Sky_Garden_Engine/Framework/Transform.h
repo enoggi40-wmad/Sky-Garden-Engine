@@ -105,7 +105,6 @@ private:
     };
 
     // 부모 기준 로컬 회전 (Quaternion)
-    // (0, 0, 0, 1)은 회전하지 않은 상태
     XMFLOAT4 m_LocalRotation = {
         0.0f, 0.0f, 0.0f, 1.0f
     };

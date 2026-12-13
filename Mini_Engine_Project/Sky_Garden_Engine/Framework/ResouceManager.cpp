@@ -230,6 +230,7 @@ ModelClass* ResourceManager::LoadModel(
     // 이미 같은 이름의 모델이 로드되어 있는지 확인
     auto it = m_Models.find(name);
 
+	// 검색 결과가 있으면 기존 모델객체의 메모리 주소 반환
     if (it != m_Models.end())
     {
         return it->second;
@@ -331,6 +332,11 @@ ModelClass* ResourceManager::LoadModel(
 
     // ResourceManager 내부에 저장
     m_Models[name] = model;
+
+
+
+
+
 
 
     return model;

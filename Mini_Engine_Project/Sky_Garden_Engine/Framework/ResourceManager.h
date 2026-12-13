@@ -83,7 +83,7 @@ private:
     ID3D11Device* m_Device;
 
     // 모델 이름을 Key로 사용
-    // 예: "Cloud" -> ModelClass*
+    // 예: "Crystal" -> ModelClass*
     std::unordered_map<std::string, ModelClass*> m_Models;
 
 

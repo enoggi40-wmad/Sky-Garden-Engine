@@ -12,6 +12,7 @@
 class AudioManager
 {
 public:
+
     static AudioManager& Get();
 
     // hwnd : DirectSound 협력 수준(Cooperative Level) 설정에 필요한 윈도우 핸들

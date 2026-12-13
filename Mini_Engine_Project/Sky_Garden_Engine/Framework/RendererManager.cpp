@@ -30,7 +30,7 @@ void RendererManager::AddRenderer(Renderer* renderer)
     }
 }
 
-void RendererManager::RemoveRenderer(Renderer* renderer)
+void RendererManager::UnregisterRenderer(Renderer* renderer)
 {
     if (!renderer)
     {

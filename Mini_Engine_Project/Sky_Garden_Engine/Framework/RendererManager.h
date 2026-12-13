@@ -37,7 +37,7 @@ public:
         const DirectX::XMFLOAT3& b);
     int GetPolygonCount() const;
 
-    void RemoveRenderer(Renderer* renderer);
+    void UnregisterRenderer(Renderer* renderer);
 
 private:
 	// 일반 불투명 오브젝트 렌더링용 Renderer 목록

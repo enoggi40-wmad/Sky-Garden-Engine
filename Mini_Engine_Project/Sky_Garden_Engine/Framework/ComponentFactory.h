@@ -18,7 +18,7 @@ class ComponentFactory
 {
 public:
     // GameObject에 컴포넌트를 만들어 붙이고 돌려주는 함수
-    using CreateFunc = Component * (*)(GameObject* gameObject);
+    using CreateFunc = Component* (*)(GameObject* gameObject);
 
     static void Register(const std::string& name, CreateFunc func);
 
@@ -44,11 +44,16 @@ struct ComponentRegistrar
 };
 
 // 사용법 : 컴포넌트 .cpp 맨 아래에 REGISTER_COMPONENT(Floater);
-// #Type = 이름을 글자로 ("Floater"), ##Type = 변수 이름에 붙이기
+// #Type = 이름을 글자로 ("Floater"), 
+// ##Type = 변수 이름에 붙이기
 // 조건 : Type(GameObject*) 생성자로 만들 수 있어야 함 (나머지 인자는 기본값)
+// static  ComponentRegistrar  s_ComponentRegistrar_Floater  ("Floater", 람다);
+//            ^ 타입             ^ 변수 이름 (통째로 하나)    ^ 생성자 인자
 #define REGISTER_COMPONENT(Type)                                        \
     static ComponentRegistrar s_ComponentRegistrar_##Type(#Type,        \
-        [](GameObject* gameObject) -> Component*                       \
-        {                                                               \
-            return gameObject->AddComponent<Type>();                    \
-        })
+        []                                                              \
+        (GameObject* gameObject)                                        \
+        -> Component*                                                   \
+        {return gameObject->AddComponent<Type>();})                     \
+                               
+        

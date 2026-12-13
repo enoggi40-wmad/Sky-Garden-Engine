@@ -147,6 +147,7 @@ bool GameObject::SetParent(
 
         // 6. Local Matrix를 Position, Rotation, Scale로 분해
         // Transform은 행렬이 아닌 개별 값으로 저장하기 때문
+		// TrySetLocalMatrix()에서 실패(Shear등으로 위치,회전 크기 분해불가)하면 부모 변경 취소
         if (!transform.TrySetLocalMatrix(newLocalMatrix))
         {
             return false;

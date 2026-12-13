@@ -13,12 +13,6 @@
     <Filter Include="Scenes_헤더 파일">
       <UniqueIdentifier>{871facee-527e-4241-8a8c-835bc98bd315}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Renderers_헤더 파일">
-      <UniqueIdentifier>{73e4cedb-bbd8-48ea-a33a-2ad28fd4fe7b}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Renderers_소스 파일">
-      <UniqueIdentifier>{dafe32cd-e726-4f1b-8211-87942b8d8c43}</UniqueIdentifier>
-    </Filter>
     <Filter Include="_Framework">
       <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
       <Extensions>cpp;c;cc;cxx;c++;cppm;ixx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
@@ -38,18 +32,6 @@
     </Filter>
     <Filter Include="Shaders_헤더 파일">
       <UniqueIdentifier>{aa6b857a-8f26-44af-b0d7-9f1feecb1286}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Lights_헤더 파일">
-      <UniqueIdentifier>{25a623e2-f038-48c4-9bbe-cac923efbd91}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Lights_소스 파일">
-      <UniqueIdentifier>{57a698be-d5c8-4e21-a8c9-98d1ba0ae12c}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Colliders_소스 파일">
-      <UniqueIdentifier>{84de8e24-3f5c-46b4-a01e-f63d491ef2a8}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Colliders_헤더 파일">
-      <UniqueIdentifier>{df8a27ff-13d5-4cb7-a707-868174c83cf6}</UniqueIdentifier>
     </Filter>
     <Filter Include="Audios_헤더 파일">
       <UniqueIdentifier>{2c9e4eda-6d43-42fd-822a-c6e07ae2f9de}</UniqueIdentifier>
@@ -74,6 +56,24 @@
     </Filter>
     <Filter Include="Components_User_헤더 파일">
       <UniqueIdentifier>{8021df4a-3ea3-4622-a362-c922fb5407c2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Components_Inner_헤더 파일\Colliders_헤더 파일">
+      <UniqueIdentifier>{df8a27ff-13d5-4cb7-a707-868174c83cf6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Components_Inner_소스 파일\Colliders_소스 파일">
+      <UniqueIdentifier>{84de8e24-3f5c-46b4-a01e-f63d491ef2a8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Components_Inner_소스 파일\Lights_소스 파일">
+      <UniqueIdentifier>{57a698be-d5c8-4e21-a8c9-98d1ba0ae12c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Components_Inner_헤더 파일\Lights_헤더 파일">
+      <UniqueIdentifier>{25a623e2-f038-48c4-9bbe-cac923efbd91}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Components_Inner_소스 파일\Renderers_소스 파일">
+      <UniqueIdentifier>{dafe32cd-e726-4f1b-8211-87942b8d8c43}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Components_Inner_헤더 파일\Renderers_헤더 파일">
+      <UniqueIdentifier>{73e4cedb-bbd8-48ea-a33a-2ad28fd4fe7b}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -117,7 +117,7 @@
       <Filter>Scenes_소스 파일</Filter>
     </ClCompile>
     <ClCompile Include="ModelRenderer.cpp">
-      <Filter>Renderers_소스 파일</Filter>
+      <Filter>Components_Inner_소스 파일\Renderers_소스 파일</Filter>
     </ClCompile>
     <ClCompile Include="Floater.cpp">
       <Filter>Components_User_소스 파일</Filter>
@@ -132,10 +132,10 @@
       <Filter>소스 파일</Filter>
     </ClCompile>
     <ClCompile Include="BillboardRenderer.cpp">
-      <Filter>Renderers_소스 파일</Filter>
+      <Filter>Components_Inner_소스 파일\Renderers_소스 파일</Filter>
     </ClCompile>
     <ClCompile Include="UIRenderer.cpp">
-      <Filter>Renderers_소스 파일</Filter>
+      <Filter>Components_Inner_소스 파일\Renderers_소스 파일</Filter>
     </ClCompile>
     <ClCompile Include="graphicsclass.cpp">
       <Filter>소스 파일</Filter>
@@ -177,12 +177,9 @@
       <Filter>Shaders_소스 파일</Filter>
     </ClCompile>
     <ClCompile Include="SkyBoxRenderer.cpp">
-      <Filter>Renderers_소스 파일</Filter>
+      <Filter>Components_Inner_소스 파일\Renderers_소스 파일</Filter>
     </ClCompile>
     <ClCompile Include="PerformanceMonitor.cpp">
-      <Filter>소스 파일</Filter>
-    </ClCompile>
-    <ClCompile Include="Material.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
     <ClCompile Include="DirectInputClass.cpp">
@@ -198,28 +195,22 @@
       <Filter>Components_Inner_소스 파일</Filter>
     </ClCompile>
     <ClCompile Include="DirectionalLight.cpp">
-      <Filter>Lights_소스 파일</Filter>
+      <Filter>Components_Inner_소스 파일\Lights_소스 파일</Filter>
     </ClCompile>
     <ClCompile Include="PointLight.cpp">
-      <Filter>Lights_소스 파일</Filter>
+      <Filter>Components_Inner_소스 파일\Lights_소스 파일</Filter>
     </ClCompile>
     <ClCompile Include="SpotLight.cpp">
-      <Filter>Lights_소스 파일</Filter>
+      <Filter>Components_Inner_소스 파일\Lights_소스 파일</Filter>
     </ClCompile>
     <ClCompile Include="Renderer.cpp">
-      <Filter>Renderers_소스 파일</Filter>
-    </ClCompile>
-    <ClCompile Include="RendererManager.cpp">
-      <Filter>Renderers_소스 파일</Filter>
+      <Filter>Components_Inner_소스 파일\Renderers_소스 파일</Filter>
     </ClCompile>
     <ClCompile Include="Scene.cpp">
       <Filter>Scenes_소스 파일</Filter>
     </ClCompile>
     <ClCompile Include="SceneManager.cpp">
       <Filter>Scenes_소스 파일</Filter>
-    </ClCompile>
-    <ClCompile Include="LightManager.cpp">
-      <Filter>Lights_소스 파일</Filter>
     </ClCompile>
     <ClCompile Include="SakuraScene.cpp">
       <Filter>Scenes_소스 파일</Filter>
@@ -234,7 +225,7 @@
       <Filter>Shaders_소스 파일</Filter>
     </ClCompile>
     <ClCompile Include="SkinnedModelRenderer.cpp">
-      <Filter>Renderers_소스 파일</Filter>
+      <Filter>Components_Inner_소스 파일\Renderers_소스 파일</Filter>
     </ClCompile>
     <ClCompile Include="ShaderManager.cpp">
       <Filter>Shaders_소스 파일</Filter>
@@ -245,9 +236,6 @@
     <ClCompile Include="PlayerController.cpp">
       <Filter>Components_User_소스 파일</Filter>
     </ClCompile>
-    <ClCompile Include="Physics.cpp">
-      <Filter>소스 파일</Filter>
-    </ClCompile>
     <ClCompile Include="Animator.cpp">
       <Filter>Components_Inner_소스 파일</Filter>
     </ClCompile>
@@ -255,10 +243,7 @@
       <Filter>Components_Inner_소스 파일</Filter>
     </ClCompile>
     <ClCompile Include="MeshCollider.cpp">
-      <Filter>Colliders_소스 파일</Filter>
-    </ClCompile>
-    <ClCompile Include="AudioSource.cpp">
-      <Filter>Audios_소스 파일</Filter>
+      <Filter>Components_Inner_소스 파일\Colliders_소스 파일</Filter>
     </ClCompile>
     <ClCompile Include="AudioManager.cpp">
       <Filter>Audios_소스 파일</Filter>
@@ -305,6 +290,21 @@
     <ClCompile Include="ComponentFactory.cpp">
       <Filter>Components_Inner_소스 파일</Filter>
     </ClCompile>
+    <ClCompile Include="LightManager.cpp">
+      <Filter>Scenes_소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="RendererManager.cpp">
+      <Filter>Scenes_소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="Material.cpp">
+      <Filter>Scenes_소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="Physics.cpp">
+      <Filter>Scenes_소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="AudioSource.cpp">
+      <Filter>Components_Inner_소스 파일</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="inputclass.h">
@@ -340,9 +340,6 @@
     <ClInclude Include="GameObject.h">
       <Filter>헤더 파일</Filter>
     </ClInclude>
-    <ClInclude Include="ResourceManager.h">
-      <Filter>헤더 파일</Filter>
-    </ClInclude>
     <ClInclude Include="MainScene.h">
       <Filter>Scenes_헤더 파일</Filter>
     </ClInclude>
@@ -350,7 +347,7 @@
       <Filter>Scenes_헤더 파일</Filter>
     </ClInclude>
     <ClInclude Include="ModelRenderer.h">
-      <Filter>Renderers_헤더 파일</Filter>
+      <Filter>Components_Inner_헤더 파일\Renderers_헤더 파일</Filter>
     </ClInclude>
     <ClInclude Include="Orbiter.h">
       <Filter>Components_User_헤더 파일</Filter>
@@ -365,13 +362,13 @@
       <Filter>헤더 파일</Filter>
     </ClInclude>
     <ClInclude Include="BillboardRenderer.h">
-      <Filter>Renderers_헤더 파일</Filter>
+      <Filter>Components_Inner_헤더 파일\Renderers_헤더 파일</Filter>
     </ClInclude>
     <ClInclude Include="RenderContext.h">
-      <Filter>Renderers_헤더 파일</Filter>
+      <Filter>Components_Inner_헤더 파일\Renderers_헤더 파일</Filter>
     </ClInclude>
     <ClInclude Include="UIRenderer.h">
-      <Filter>Renderers_헤더 파일</Filter>
+      <Filter>Components_Inner_헤더 파일\Renderers_헤더 파일</Filter>
     </ClInclude>
     <ClInclude Include="graphicsclass.h">
       <Filter>헤더 파일</Filter>
@@ -413,7 +410,7 @@
       <Filter>Shaders_헤더 파일</Filter>
     </ClInclude>
     <ClInclude Include="SkyBoxRenderer.h">
-      <Filter>Renderers_헤더 파일</Filter>
+      <Filter>Components_Inner_헤더 파일\Renderers_헤더 파일</Filter>
     </ClInclude>
     <ClInclude Include="TestScene.h">
       <Filter>Scenes_헤더 파일</Filter>
@@ -423,9 +420,6 @@
     </ClInclude>
     <ClInclude Include="LightingModel.h">
       <Filter>Shaders_헤더 파일</Filter>
-    </ClInclude>
-    <ClInclude Include="Material.h">
-      <Filter>헤더 파일</Filter>
     </ClInclude>
     <ClInclude Include="DirectInputClass.h">
       <Filter>헤더 파일</Filter>
@@ -440,22 +434,19 @@
       <Filter>Components_Inner_헤더 파일</Filter>
     </ClInclude>
     <ClInclude Include="DirectionalLight.h">
-      <Filter>Lights_헤더 파일</Filter>
+      <Filter>Components_Inner_헤더 파일\Lights_헤더 파일</Filter>
     </ClInclude>
     <ClInclude Include="PointLight.h">
-      <Filter>Lights_헤더 파일</Filter>
+      <Filter>Components_Inner_헤더 파일\Lights_헤더 파일</Filter>
     </ClInclude>
     <ClInclude Include="SpotLight.h">
-      <Filter>Lights_헤더 파일</Filter>
+      <Filter>Components_Inner_헤더 파일\Lights_헤더 파일</Filter>
     </ClInclude>
     <ClInclude Include="Light.h">
-      <Filter>Lights_헤더 파일</Filter>
+      <Filter>Components_Inner_헤더 파일\Lights_헤더 파일</Filter>
     </ClInclude>
     <ClInclude Include="Renderer.h">
-      <Filter>Renderers_헤더 파일</Filter>
-    </ClInclude>
-    <ClInclude Include="RendererManager.h">
-      <Filter>Renderers_헤더 파일</Filter>
+      <Filter>Components_Inner_헤더 파일\Renderers_헤더 파일</Filter>
     </ClInclude>
     <ClInclude Include="Scene.h">
       <Filter>Scenes_헤더 파일</Filter>
@@ -463,14 +454,11 @@
     <ClInclude Include="SceneManager.h">
       <Filter>Scenes_헤더 파일</Filter>
     </ClInclude>
-    <ClInclude Include="LightManager.h">
-      <Filter>Lights_헤더 파일</Filter>
-    </ClInclude>
     <ClInclude Include="ShaderManager.h">
       <Filter>Shaders_헤더 파일</Filter>
     </ClInclude>
     <ClInclude Include="LightData.h">
-      <Filter>Lights_헤더 파일</Filter>
+      <Filter>Components_Inner_헤더 파일\Lights_헤더 파일</Filter>
     </ClInclude>
     <ClInclude Include="SakuraScene.h">
       <Filter>Scenes_헤더 파일</Filter>
@@ -488,7 +476,7 @@
       <Filter>Shaders_헤더 파일</Filter>
     </ClInclude>
     <ClInclude Include="SkinnedModelRenderer.h">
-      <Filter>Renderers_헤더 파일</Filter>
+      <Filter>Components_Inner_헤더 파일\Renderers_헤더 파일</Filter>
     </ClInclude>
     <ClInclude Include="SkinnedAnimation.h">
       <Filter>헤더 파일</Filter>
@@ -497,15 +485,12 @@
       <Filter>Components_User_헤더 파일</Filter>
     </ClInclude>
     <ClInclude Include="RenderSettings.h">
-      <Filter>Renderers_헤더 파일</Filter>
+      <Filter>Components_Inner_헤더 파일\Renderers_헤더 파일</Filter>
     </ClInclude>
     <ClInclude Include="Collider.h">
-      <Filter>Colliders_헤더 파일</Filter>
+      <Filter>Components_Inner_헤더 파일\Colliders_헤더 파일</Filter>
     </ClInclude>
     <ClInclude Include="CollisionMath.h">
-      <Filter>헤더 파일</Filter>
-    </ClInclude>
-    <ClInclude Include="Physics.h">
       <Filter>헤더 파일</Filter>
     </ClInclude>
     <ClInclude Include="Animator.h">
@@ -515,10 +500,7 @@
       <Filter>Components_Inner_헤더 파일</Filter>
     </ClInclude>
     <ClInclude Include="MeshCollider.h">
-      <Filter>Colliders_헤더 파일</Filter>
-    </ClInclude>
-    <ClInclude Include="AudioSource.h">
-      <Filter>Audios_헤더 파일</Filter>
+      <Filter>Components_Inner_헤더 파일\Colliders_헤더 파일</Filter>
     </ClInclude>
     <ClInclude Include="AudioManager.h">
       <Filter>Audios_헤더 파일</Filter>
@@ -572,6 +554,24 @@
       <Filter>Components_Inner_헤더 파일</Filter>
     </ClInclude>
     <ClInclude Include="ComponentFactory.h">
+      <Filter>Components_Inner_헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="LightManager.h">
+      <Filter>Scenes_헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="RendererManager.h">
+      <Filter>Scenes_헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="Physics.h">
+      <Filter>Scenes_헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="Material.h">
+      <Filter>Scenes_헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="ResourceManager.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="AudioSource.h">
       <Filter>Components_Inner_헤더 파일</Filter>
     </ClInclude>
   </ItemGroup>

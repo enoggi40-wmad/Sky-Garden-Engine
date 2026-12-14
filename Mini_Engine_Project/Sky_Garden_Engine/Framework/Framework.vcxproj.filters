@@ -287,9 +287,6 @@
     <ClCompile Include="Component.cpp">
       <Filter>Components_Inner_소스 파일</Filter>
     </ClCompile>
-    <ClCompile Include="ComponentFactory.cpp">
-      <Filter>Components_Inner_소스 파일</Filter>
-    </ClCompile>
     <ClCompile Include="LightManager.cpp">
       <Filter>Scenes_소스 파일</Filter>
     </ClCompile>
@@ -304,6 +301,9 @@
     </ClCompile>
     <ClCompile Include="AudioSource.cpp">
       <Filter>Components_Inner_소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="ComponentFactory.cpp">
+      <Filter>Editor</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -553,9 +553,6 @@
     <ClInclude Include="Component.h">
       <Filter>Components_Inner_헤더 파일</Filter>
     </ClInclude>
-    <ClInclude Include="ComponentFactory.h">
-      <Filter>Components_Inner_헤더 파일</Filter>
-    </ClInclude>
     <ClInclude Include="LightManager.h">
       <Filter>Scenes_헤더 파일</Filter>
     </ClInclude>
@@ -573,6 +570,9 @@
     </ClInclude>
     <ClInclude Include="AudioSource.h">
       <Filter>Components_Inner_헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="ComponentFactory.h">
+      <Filter>Editor</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

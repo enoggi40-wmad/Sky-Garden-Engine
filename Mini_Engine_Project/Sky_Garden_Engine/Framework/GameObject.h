@@ -35,6 +35,7 @@ public:
         static_assert(std::is_base_of_v<Component, T>,
             "T must inherit from Component");
 
+        // this´Â GameObject
         T* component =
             new T(this, std::forward<Args>(args)...);
 
